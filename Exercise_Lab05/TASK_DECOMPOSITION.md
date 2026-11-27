@@ -1,39 +1,34 @@
 # WBS — Exercise Lab 05
 
-> Khung task, sẽ chi tiết hóa trước khi làm từng sprint. Code mỗi sprint nằm trong một folder của `client/src/`.
+> Khung task, sẽ chi tiết hóa trước khi làm từng exercise. Task ID theo exercise (`E0`–`E3`); cột sprint cho biết task thuộc sprint nào trên lớp. Bản đồ folder: [README.md](README.md).
 
-## Chạy
+## Exercise 0 (Sprint 1) → `client/src/ex0-split-context/`
 
-```bash
-docker compose up -d          # ở gốc Lab05
-cp .env.example .env          # trong Exercise_Lab05/
-cd server && npm install && npm run dev   # http://localhost:3001
-cd ../client && npm install && npm run dev # http://localhost:5173
-```
+- [ ] E0-01 `appReducer` thuần + test (Ex 0.1)
+- [ ] E0-02 `AppProvider` tách `AppStateContext` / `AppDispatchContext`, sync `dataset.theme` (Ex 0.1)
+- [ ] E0-03 `ThemeToggle` chỉ dùng dispatch, sửa logic toggle (Ex 0.1)
+- [ ] E0-04 `EvidenceGrid` derived filter + pagination, `key={_id}` (Ex 0.2)
+- [ ] E0-05 Layout responsive `100dvh`, `@container`, 44×44px (Ex 0.2)
+- [ ] E0-06 Sprint 1: bằng chứng Profiler `ThemeToggle` không render khi chuyển trang → `evidence/ex0-*`
 
-## Sprint 1: Split Context và Derived Pagination (Ex 0.1, 0.2) → `client/src/sprint1-split-context/`
+## Exercise 1 (Sprint 2) → `client/src/ex1-reels/`, `server/src/`
 
-- [ ] S1-01 `appReducer` thuần + test
-- [ ] S1-02 `AppProvider` tách `AppStateContext` / `AppDispatchContext`, sync `dataset.theme`
-- [ ] S1-03 `ThemeToggle` (chỉ dùng dispatch), sửa logic toggle
-- [ ] S1-04 `EvidenceGrid` derived filter + pagination, `key={_id}`
-- [ ] S1-05 Layout responsive (`100dvh`, `@container`, 44×44px)
-- [ ] S1-06 Bằng chứng Profiler: `ThemeToggle` không render khi chuyển trang (≥ 2 commit)
+- [ ] E1-01 `ReelCard` IntersectionObserver, `play().catch()`, cleanup (Ex 1.1)
+- [ ] E1-02 `Reels.module.css` scroll-snap, `object-fit: cover`, marquee, reduced-motion (Ex 1.1)
+- [ ] E1-03 Model `EvidenceReel` Mongoose 8, `endorsements` Number (Ex 1.2)
+- [ ] E1-04 `PATCH /api/v2/reels/:id/endorse` dùng `$inc`, 404 khi không có (Ex 1.2)
+- [ ] E1-05 Sprint 2: nối nút endorse với API; stress test đồng thời, bằng chứng auto-pause → `evidence/ex1-*`
 
-## Sprint 2: 60fps Reels và Atomic `$inc` (Ex 1.1, 1.2) → `client/src/sprint2-reels/`, `server/src/`
+## Exercise 2 (Sprint 3) → `client/src/ex2-realtime/`, `server/src/`
 
-- [ ] S2-01 Model `EvidenceReel` (Mongoose 8, `endorsements` Number)
-- [ ] S2-02 `PATCH /api/v2/reels/:id/endorse` dùng `$inc`, 404 khi không có
-- [ ] S2-03 `ReelCard` IntersectionObserver, `play().catch()`, cleanup
-- [ ] S2-04 `Reels.module.css` scroll-snap, `object-fit: cover`, marquee, reduced-motion
-- [ ] S2-05 Nối nút endorse với API
-- [ ] S2-06 Stress test click đồng thời, bằng chứng auto-pause
+- [ ] E2-01 `useRealtimeRoom` deps `[roomId, dispatch]`, teardown đủ (Ex 2.1)
+- [ ] E2-02 Firebase v10 modular client (Ex 2.1)
+- [ ] E2-03 Model `Message` + Change Stream → Pusher, chốt tên event (Ex 2.2)
+- [ ] E2-04 `verifyFirebaseToken` trả 401 (Ex 2.2)
 
-## Sprint 3: Real-time và WebMCP (Ex 2.1, 2.2, 3.1, 3.2) → `client/src/sprint3-realtime-agentic/`, `server/src/realtime/`
+## Exercise 3 (Sprint 3) → `client/src/ex3-webmcp/`
 
-- [ ] S3-01 Model `Message` + Change Stream → Pusher (chốt tên event)
-- [ ] S3-02 `useRealtimeRoom` deps `[roomId, dispatch]`, teardown đủ
-- [ ] S3-03 Firebase v10 modular client + `verifyFirebaseToken`
-- [ ] S3-04 `useEvidenceMcp` tool read-only `searchEvidenceClips`
-- [ ] S3-05 Tool `sendSupportMessage` có consent gate
-- [ ] S3-06 Bằng chứng: 1 WebSocket qua 10 tin, `aria-live="polite"`
+- [ ] E3-01 `useEvidenceMcp` tool read-only `searchEvidenceClips`, `unregisterTool` (Ex 3.1)
+- [ ] E3-02 Tool `sendSupportMessage` có consent gate (Ex 3.2)
+- [ ] E3-03 `client/public/llms.txt` (Ex 3.2)
+- [ ] E3-04 Sprint 3: bằng chứng 1 WebSocket qua 10 tin, `aria-live="polite"` → `evidence/ex2-*`, `evidence/ex3-*`

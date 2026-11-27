@@ -7,15 +7,15 @@
 
 | Bài | Nội dung | Thư mục | WBS | Trạng thái |
 |---|---|---|---|---|
-| Exercise | Ex 0.1–3.2, Sprint 1–3 | `Exercise_Lab05/` | [WBS Exercise](Exercise_Lab05/TASK_DECOMPOSITION.md) | Đã scaffold |
+| Exercise 0–3 | Ex 0.1–3.2 (Sprint 1–3), mỗi bài một folder `client/src/exN-*` | `Exercise_Lab05/` | [WBS Exercise](Exercise_Lab05/TASK_DECOMPOSITION.md) | Đã scaffold |
 | Homework 1 | Telemetry Reels (slide 19, 30) | `Homework_Lab05/` → `features/reels/` | [WBS Homework, nhóm H1](Homework_Lab05/TASK_DECOMPOSITION.md) | Đã scaffold |
 | Homework 2 | Agentic WebMCP Copilot (slide 20, 31) | `Homework_Lab05/` → `features/agent/` | [WBS Homework, nhóm H2](Homework_Lab05/TASK_DECOMPOSITION.md) | Đã scaffold |
 | Homework 3 | Multi-Room Chat và Deploy (slide 21, 32) | `Homework_Lab05/` → `features/chat/` | [WBS Homework, nhóm H3](Homework_Lab05/TASK_DECOMPOSITION.md) | Đã scaffold |
 
 ## 2. Quy ước
 
-- **Task ID:** `S1`–`S3` cho sprint Exercise (ví dụ `S2-03`); `H0` (nền dùng chung), `H1`, `H2`, `H3` cho homework.
-- **Commit:** atomic, Conventional Commits, scope theo bài: `feat(ex-s1): ...`, `feat(hw1): ...`, `feat(hw3-server): ...`.
+- **Task ID:** `E0`–`E3` cho Exercise (ví dụ `E1-04`); `H0` (nền dùng chung), `H1`, `H2`, `H3` cho homework.
+- **Commit:** atomic, Conventional Commits, scope theo bài: `feat(ex0): ...`, `feat(hw1): ...`, `feat(hw3-server): ...`.
 - **Bằng chứng:** `Exercise_Lab05/evidence/`, `Homework_Lab05/evidence/hw1|hw2|hw3/`.
 
 ## 3. Cổng kiểm tra chung

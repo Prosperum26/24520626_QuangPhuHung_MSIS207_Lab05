@@ -15,6 +15,7 @@ Người dùng chọn B, kèm yêu cầu README ghi rõ phần nào thuộc home
 
 ## Quyết định
 
+- Exercise: một app, folder theo exercise (`ex0-split-context`, `ex1-reels`, `ex2-realtime`, `ex3-webmcp`), route `/ex0`–`/ex3`, task ID `E0`–`E3`. Sprint chỉ là cột ghi chú vì Sprint 3 gộp cả Ex 2 và Ex 3. Bảng ở `Exercise_Lab05/README.md`. Người dùng chọn cách này thay cho chia folder theo sprint hoặc 4 app riêng.
 - Ánh xạ homework: route (`/reels`, `/copilot`, `/chat`), folder feature, file server, `evidence/hwN/`, nhóm task `H1/H2/H3`. Bảng ở `Homework_Lab05/README.md`, link từ README gốc.
 - Code dùng chung (`context/`, `lib/`, `db.js`, `realtime/pusher.js`) tách khỏi folder feature, có bảng "dùng bởi".
 - MongoDB local qua `compose.yaml` chạy replica set một node (Change Streams bắt buộc); test server dùng `mongodb-memory-server`.
