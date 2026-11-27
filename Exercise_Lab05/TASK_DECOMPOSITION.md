@@ -4,12 +4,58 @@
 
 ## Exercise 0 (Sprint 1) → `client/src/ex0-split-context/`
 
-- [ ] E0-01 `appReducer` thuần + test (Ex 0.1)
-- [ ] E0-02 `AppProvider` tách `AppStateContext` / `AppDispatchContext`, sync `dataset.theme` (Ex 0.1)
-- [ ] E0-03 `ThemeToggle` chỉ dùng dispatch, sửa logic toggle (Ex 0.1)
-- [ ] E0-04 `EvidenceGrid` derived filter + pagination, `key={_id}` (Ex 0.2)
-- [ ] E0-05 Layout responsive `100dvh`, `@container`, 44×44px (Ex 0.2)
-- [ ] E0-06 Sprint 1: bằng chứng Profiler `ThemeToggle` không render khi chuyển trang → `evidence/ex0-*`
+Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ client, chưa cần server.
+
+### Contract
+
+**State** (slide 23, bỏ `activeRoom` vì Ex 2 mới dùng):
+
+```js
+{ theme: 'dark', evidenceList: evidence /* import từ evidence.json */, filterTag: null, currentPage: 1, pageSize: 6 }
+```
+
+**Action:**
+
+| `type` | `payload` | Kết quả |
+|---|---|---|
+| `TOGGLE_THEME` | không có | `'dark'` ↔ `'light'` (sửa bug đảo logic của React 3/6 Doc) |
+| `SET_FILTER` | `'Himass'`, `'TanVuu'` hoặc `null` | đổi `filterTag`, `currentPage` về 1 |
+| `SET_PAGE` | số trang | đổi `currentPage` |
+| khác | | `throw new Error('Unknown action: ...')` |
+
+**Clip** trong `evidence.json` (khoảng 20 mục, chia cho 2 người chơi): `{ _id, title, tag, fps, verticalRecoilDeg }`, `tag` là `'Himass'` hoặc `'TanVuu'`.
+
+**ThemeToggle** (đã chốt phương án A): chỉ gọi `useAppDispatch()`, không đọc state. Nhãn gồm 2 `<span>`, CSS dựa vào `html[data-theme]` để `display: none` span không đúng, nên tên đọc lên luôn khớp theme.
+
+### Task
+
+| ID | Việc | File | Xong khi |
+|---|---|---|---|
+| [ ] E0-01 | `appReducer` thuần theo bảng action, không side-effect | `appReducer.js`, `appReducer.test.js` | Test 3 action, action lạ ném lỗi, state cũ không bị sửa |
+| [ ] E0-02 | `AppProvider` với 2 context, `useAppState()` và `useAppDispatch()` ném lỗi khi dùng ngoài Provider, `useEffect([state.theme])` gán `document.documentElement.dataset.theme` | `AppProvider.jsx`, `AppProvider.test.jsx` | Test: hook ngoài Provider ném lỗi; toggle thì `data-theme` đổi |
+| [ ] E0-03 | Dữ liệu mẫu | `evidence.json` | 20 clip, `_id` duy nhất |
+| [ ] E0-04 | `ThemeToggle` chỉ dùng dispatch, nhãn đổi bằng CSS | `ThemeToggle.jsx`, `ThemeToggle.module.css`, `ThemeToggle.test.jsx` | Test: click thì theme đổi; đổi trang thì `<Profiler>` của toggle không ghi thêm lần render |
+| [ ] E0-05 | `EvidenceGrid`: `filtered` và `paginated` bằng `useMemo` trong render, `totalPages = Math.ceil(n / pageSize) \|\| 1`, nút trang trước/sau gọi `SET_PAGE`; `EvidenceCard` hiển thị 1 clip, `key={clip._id}` | `EvidenceGrid.jsx`, `EvidenceCard.jsx`, `EvidenceGrid.test.jsx` | Test: trang 1 có 6 card, sang trang 2 đúng card, lọc theo tag đúng; không có `useEffect` |
+| [ ] E0-06 | `FilterBar`: 3 nút (Tất cả, Himass, TanVuu) gọi `SET_FILTER`, `aria-pressed` theo `filterTag` | `FilterBar.jsx` | Test: click Himass chỉ còn card Himass, về trang 1 |
+| [ ] E0-07 | Trang `/ex0` ghép header + `ThemeToggle` + `FilterBar` + `EvidenceGrid`; `AppProvider` bọc toàn app trong `App.jsx` (Ex 2 dùng lại) | `Ex0Page.jsx`, `Ex0Page.module.css`, `../App.jsx` | Chạy `npm run dev`, mở `/ex0` thấy dashboard |
+| [ ] E0-08 | CSS responsive (slide 8): bỏ container cứng 800px, `min-height: 100dvh`, grid đổi số cột bằng `@container`, nút ≥ 44×44px | `EvidenceGrid.module.css`, `Ex0Page.module.css` | Kéo hẹp cửa sổ thấy số cột đổi; nút đủ 44px trong DevTools |
+| [ ] E0-09 | Bằng chứng Sprint 1: React DevTools Profiler, chuyển trang, `ThemeToggle` không render | `evidence/ex0-profiler-themetoggle.png` | Ảnh chụp có trong `evidence/` |
+
+### Bug legacy phải sửa (slide 4, 7, 8)
+
+`class=` → `className`; logic toggle `dataset.theme` bị đảo; side-effect trong reducer; `useState("")` cho mảng → `useState([])`; `useEffect` slice thứ cấp → `useMemo`; key bằng index → `_id`; container cứng 800px.
+
+### Commit (≥ 2, slide 9)
+
+1. `feat(ex0): pure app reducer and split context provider`: E0-01, E0-02
+2. `feat(ex0): theme toggle using dispatch only`: E0-03, E0-04
+3. `feat(ex0): derived evidence grid with filter and pagination`: E0-05, E0-06
+4. `feat(ex0): evidence dashboard page with container queries`: E0-07, E0-08
+5. `docs(ex0): profiler evidence for theme toggle`: E0-09
+
+### Kiểm chứng
+
+`npm test`, `npm run lint`, `npm run build` trong `client/`; `grep -c useEffect client/src/ex0-split-context/EvidenceGrid.jsx` ra 0.
 
 ## Exercise 1 (Sprint 2) → `client/src/ex1-reels/`, `server/src/`
 

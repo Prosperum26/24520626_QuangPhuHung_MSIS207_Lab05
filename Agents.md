@@ -8,7 +8,7 @@
 2. **Contract-first:** có contract (API, state shape, tên event Pusher, schema tool WebMCP) rồi mới viết code.
 3. **Test trước:** test đỏ, code tối thiểu, dọn.
 4. **Verify-before-claim:** chỉ nói "xong" khi đã chạy lệnh kiểm chứng và thấy output thật.
-5. **Giải thích được:** người dùng phải tự sửa lỗi giảng viên cài trong 90 giây khi tắt AI. Mã đơn giản, không thêm thư viện hay abstraction không giải thích được.
+5. **Đơn giản, bám đề:** làm đúng yêu cầu kỹ thuật trong [docs/Context.md](docs/Context.md), không over-engineer, không thêm thư viện hay abstraction ngoài đề. Không cần chuẩn bị riêng cho phần bảo vệ trực tiếp.
 6. **Đúng chỗ:** code homework đặt đúng folder của homework đó (`features/reels` = HW1, `features/agent` = HW2, `features/chat` = HW3). Code dùng chung đặt ở `context/`, `lib/`. Thêm file mới thì cập nhật bảng trong [Homework_Lab05/README.md](Homework_Lab05/README.md).
 
 ## 2. Lỗi AI hay phạm ở lab này (slide 29)
