@@ -31,8 +31,8 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 
 | ID | Việc | File | Xong khi |
 |---|---|---|---|
-| [ ] E0-01 | `appReducer` thuần theo bảng action, không side-effect | `appReducer.js`, `appReducer.test.js` | Test 3 action, action lạ ném lỗi, state cũ không bị sửa |
-| [ ] E0-02 | `AppProvider` với 2 context, `useAppState()` và `useAppDispatch()` ném lỗi khi dùng ngoài Provider, `useEffect([state.theme])` gán `document.documentElement.dataset.theme` | `AppProvider.jsx`, `AppProvider.test.jsx` | Test: hook ngoài Provider ném lỗi; toggle thì `data-theme` đổi |
+| [x] E0-01 | `appReducer` thuần theo bảng action, không side-effect | `appReducer.js`, `appReducer.test.js` | Test 3 action, action lạ ném lỗi, state cũ không bị sửa |
+| [x] E0-02 | `AppProvider` với 2 context, `useAppState()` và `useAppDispatch()` ném lỗi khi dùng ngoài Provider, `useEffect([state.theme])` gán `document.documentElement.dataset.theme` | `AppProvider.jsx`, `AppProvider.test.jsx` | Test: hook ngoài Provider ném lỗi; toggle thì `data-theme` đổi |
 | [ ] E0-03 | Dữ liệu mẫu | `evidence.json` | 20 clip, `_id` duy nhất |
 | [ ] E0-04 | `ThemeToggle` chỉ dùng dispatch, nhãn đổi bằng CSS | `ThemeToggle.jsx`, `ThemeToggle.module.css`, `ThemeToggle.test.jsx` | Test: click thì theme đổi; đổi trang thì `<Profiler>` của toggle không ghi thêm lần render |
 | [ ] E0-05 | `EvidenceGrid`: `filtered` và `paginated` bằng `useMemo` trong render, `totalPages = Math.ceil(n / pageSize) \|\| 1`, nút trang trước/sau gọi `SET_PAGE`; `EvidenceCard` hiển thị 1 clip, `key={clip._id}` | `EvidenceGrid.jsx`, `EvidenceCard.jsx`, `EvidenceGrid.test.jsx` | Test: trang 1 có 6 card, sang trang 2 đúng card, lọc theo tag đúng; không có `useEffect` |
