@@ -33,7 +33,7 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 |---|---|---|---|
 | [x] E0-01 | `appReducer` thuần theo bảng action, không side-effect | `appReducer.js`, `appReducer.test.js` | Test 3 action, action lạ ném lỗi, state cũ không bị sửa |
 | [x] E0-02 | `AppProvider` với 2 context, `useAppState()` và `useAppDispatch()` ném lỗi khi dùng ngoài Provider, `useEffect([state.theme])` gán `document.documentElement.dataset.theme` | `AppProvider.jsx`, `AppProvider.test.jsx` | Test: hook ngoài Provider ném lỗi; toggle thì `data-theme` đổi |
-| [ ] E0-03 | Dữ liệu mẫu | `evidence.json` | 20 clip, `_id` duy nhất |
+| [x] E0-03 | Dữ liệu mẫu | `evidence.json` | 20 clip, `_id` duy nhất |
 | [ ] E0-04 | `ThemeToggle` chỉ dùng dispatch, nhãn đổi bằng CSS | `ThemeToggle.jsx`, `ThemeToggle.module.css`, `ThemeToggle.test.jsx` | Test: click thì theme đổi; đổi trang thì `<Profiler>` của toggle không ghi thêm lần render |
 | [ ] E0-05 | `EvidenceGrid`: `filtered` và `paginated` bằng `useMemo` trong render, `totalPages = Math.ceil(n / pageSize) \|\| 1`, nút trang trước/sau gọi `SET_PAGE`; `EvidenceCard` hiển thị 1 clip, `key={clip._id}` | `EvidenceGrid.jsx`, `EvidenceCard.jsx`, `EvidenceGrid.test.jsx` | Test: trang 1 có 6 card, sang trang 2 đúng card, lọc theo tag đúng; không có `useEffect` |
 | [ ] E0-06 | `FilterBar`: 3 nút (Tất cả, Himass, TanVuu) gọi `SET_FILTER`, `aria-pressed` theo `filterTag` | `FilterBar.jsx` | Test: click Himass chỉ còn card Himass, về trang 1 |
@@ -48,10 +48,11 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 ### Commit (≥ 2, slide 9)
 
 1. `feat(ex0): pure app reducer and split context provider`: E0-01, E0-02
-2. `feat(ex0): theme toggle using dispatch only`: E0-03, E0-04
-3. `feat(ex0): derived evidence grid with filter and pagination`: E0-05, E0-06
-4. `feat(ex0): evidence dashboard page with container queries`: E0-07, E0-08
-5. `docs(ex0): profiler evidence for theme toggle`: E0-09
+2. `feat(ex0): sample evidence data`: E0-03
+3. `feat(ex0): theme toggle using dispatch only`: E0-04
+4. `feat(ex0): derived evidence grid with filter and pagination`: E0-05, E0-06
+5. `feat(ex0): evidence dashboard page with container queries`: E0-07, E0-08
+6. `docs(ex0): profiler evidence for theme toggle`: E0-09
 
 ### Kiểm chứng
 

@@ -1,0 +1,22 @@
+[
+  { "_id": "clip-01", "title": "Himass handcam: spray M416 Erangel", "tag": "Himass", "fps": 60.0, "verticalRecoilDeg": 14.2 },
+  { "_id": "clip-02", "title": "TanVuu handcam: Beryl full-auto Miramar", "tag": "TanVuu", "fps": 59.8, "verticalRecoilDeg": 16.1 },
+  { "_id": "clip-03", "title": "Himass handcam: AKM tap fire", "tag": "Himass", "fps": 59.6, "verticalRecoilDeg": 12.7 },
+  { "_id": "clip-04", "title": "TanVuu handcam: ACE32 burst Taego", "tag": "TanVuu", "fps": 60.0, "verticalRecoilDeg": 13.9 },
+  { "_id": "clip-05", "title": "Himass handcam: Groza close range", "tag": "Himass", "fps": 58.2, "verticalRecoilDeg": 15.4 },
+  { "_id": "clip-06", "title": "TanVuu handcam: M762 Sanhok", "tag": "TanVuu", "fps": 59.9, "verticalRecoilDeg": 17.3 },
+  { "_id": "clip-07", "title": "Himass handcam: SLR semi-auto", "tag": "Himass", "fps": 60.0, "verticalRecoilDeg": 9.8 },
+  { "_id": "clip-08", "title": "TanVuu handcam: AUG spray Vikendi", "tag": "TanVuu", "fps": 56.4, "verticalRecoilDeg": 11.6 },
+  { "_id": "clip-09", "title": "Himass handcam: Mini14 long range", "tag": "Himass", "fps": 59.7, "verticalRecoilDeg": 7.5 },
+  { "_id": "clip-10", "title": "TanVuu handcam: Groza zone 7", "tag": "TanVuu", "fps": 60.0, "verticalRecoilDeg": 15.0 },
+  { "_id": "clip-11", "title": "Himass handcam: UMP45 building clear", "tag": "Himass", "fps": 54.8, "verticalRecoilDeg": 8.9 },
+  { "_id": "clip-12", "title": "TanVuu handcam: Vector close quarters", "tag": "TanVuu", "fps": 59.5, "verticalRecoilDeg": 10.2 },
+  { "_id": "clip-13", "title": "Himass handcam: M416 final circle", "tag": "Himass", "fps": 60.0, "verticalRecoilDeg": 13.8 },
+  { "_id": "clip-14", "title": "TanVuu handcam: Beryl compensator test", "tag": "TanVuu", "fps": 59.4, "verticalRecoilDeg": 14.6 },
+  { "_id": "clip-15", "title": "Himass handcam: DP-28 prone spray", "tag": "Himass", "fps": 59.9, "verticalRecoilDeg": 6.4 },
+  { "_id": "clip-16", "title": "TanVuu handcam: AKM vehicle fight", "tag": "TanVuu", "fps": 57.1, "verticalRecoilDeg": 18.2 },
+  { "_id": "clip-17", "title": "Himass handcam: Mk12 rooftop", "tag": "Himass", "fps": 60.0, "verticalRecoilDeg": 8.1 },
+  { "_id": "clip-18", "title": "TanVuu handcam: M416 Deston", "tag": "TanVuu", "fps": 60.0, "verticalRecoilDeg": 13.5 },
+  { "_id": "clip-19", "title": "Himass handcam: ACE32 compound push", "tag": "Himass", "fps": 59.8, "verticalRecoilDeg": 14.0 },
+  { "_id": "clip-20", "title": "TanVuu handcam: Mini14 zone edge", "tag": "TanVuu", "fps": 53.9, "verticalRecoilDeg": 7.9 }
+]

@@ -1,3 +1,5 @@
+import evidence from './evidence.json';
+
 /**
  * @typedef {{ _id: string, title: string, tag: 'Himass' | 'TanVuu', fps: number, verticalRecoilDeg: number }} Clip
  * @typedef {{ theme: 'dark' | 'light', evidenceList: Clip[], filterTag: string | null, currentPage: number, pageSize: number }} AppState
@@ -7,7 +9,7 @@
 /** @type {AppState} */
 export const initialState = {
   theme: 'dark',
-  evidenceList: [],
+  evidenceList: evidence,
   filterTag: null,
   currentPage: 1,
   pageSize: 6,
