@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+# Secrets: chỉ commit .env.example
+.env
+.env.*
+!.env.example
+# Firebase Admin service account (để ngoài repo)
+*service-account*.json
+*firebase-adminsdk*.json
