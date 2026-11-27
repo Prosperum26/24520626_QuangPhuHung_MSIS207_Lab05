@@ -39,7 +39,7 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 | [x] E0-06 | `FilterBar`: 3 nút (Tất cả, Himass, TanVuu) gọi `SET_FILTER`, `aria-pressed` theo `filterTag` | `FilterBar.jsx`, `FilterBar.module.css` (test nằm trong `EvidenceGrid.test.jsx`) | Test: click Himass chỉ còn card Himass, về trang 1 |
 | [x] E0-07 | Trang `/ex0` ghép header + `ThemeToggle` + `FilterBar` + `EvidenceGrid`; `AppProvider` bọc toàn app trong `App.jsx` (Ex 2 dùng lại) | `Ex0Page.jsx`, `Ex0Page.module.css`, `../App.jsx` | Chạy `npm run dev`, mở `/ex0` thấy dashboard |
 | [x] E0-08 | CSS responsive (slide 8): bỏ container cứng 800px, `min-height: 100dvh`, grid đổi số cột bằng `@container`, nút ≥ 44×44px | `EvidenceGrid.module.css`, `Ex0Page.module.css` | Kéo hẹp cửa sổ thấy số cột đổi; nút đủ 44px trong DevTools |
-| [ ] E0-09 | Bằng chứng Sprint 1: `ThemeToggle` không render khi chuyển trang, lọc, đổi theme | `evidence/ex0-render-log.json` (đã có, đo bằng hook của React DevTools trên Edge, có kiểm ngược), `evidence/ex0-0*.png` (đã có), `evidence/ex0-profiler-themetoggle.png` (người dùng tự chụp ở panel Profiler) | Còn thiếu ảnh panel Profiler |
+| [x] E0-09 | Bằng chứng Sprint 1: `ThemeToggle` không render khi chuyển trang, lọc, đổi theme | `evidence/ex0-render-log.json` (đo bằng hook của React DevTools trên Edge, có kiểm ngược), `evidence/ex0-0*.png` | Log ghi `ThemeToggle` 0 lần render ở cả 4 thao tác |
 
 ### Bug legacy phải sửa (slide 4, 7, 8)
 
@@ -52,8 +52,7 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 3. `feat(ex0): theme toggle using dispatch only`: E0-04
 4. `feat(ex0): derived evidence grid with filter and pagination`: E0-05, E0-06
 5. `feat(ex0): evidence dashboard page with container queries`: E0-07, E0-08
-6. `docs(ex0): screenshots, render log and ai audit entry`: E0-09 (phần tự động)
-7. `docs(ex0): profiler screenshot`: E0-09 (ảnh tự chụp)
+6. `docs(ex0): screenshots, render log and ai audit entry`: E0-09
 
 ### Kiểm chứng
 
