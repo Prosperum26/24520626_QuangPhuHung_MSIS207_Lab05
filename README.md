@@ -1,6 +1,6 @@
 # MSIS207 Lab 05
 
-Pure Reducer Architecture, Short-Video Reels, Real-Time và Agentic Web. Sinh viên: Quang Phú Hưng (24520626).
+Pure Reducer Architecture, Short-Video Reels, Real-Time và Agentic Web. Sinh viên: Quảng Phú Hưng (24520626).
 
 ## Bài nào ở đâu
 
