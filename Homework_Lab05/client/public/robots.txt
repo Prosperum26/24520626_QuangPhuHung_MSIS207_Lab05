@@ -1,0 +1,4 @@
+# BẢN NHÁP, hoàn thiện ở Homework 2
+User-agent: *
+Disallow: /api/
+Allow: /llms.txt
