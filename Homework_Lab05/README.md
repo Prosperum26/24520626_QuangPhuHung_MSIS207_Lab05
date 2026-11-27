@@ -1,0 +1,78 @@
+# Homework Lab 05: #JusticeForHimassTanVuu
+
+Một ứng dụng full-stack chung cho cả 3 homework (React 19 + Express 5 + Mongoose 8 + Pusher + Firebase v10 + WebMCP). Ba homework dùng chung state (`AppProvider`), Firebase, Pusher và database, nên được gộp vào một app và deploy một lần.
+
+**Thầy chấm homework nào thì xem đúng dòng của homework đó trong bảng dưới.** Mỗi homework có folder code riêng, route riêng, thư mục bằng chứng riêng và nhóm task riêng trong [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
+
+## 1. Bản đồ homework
+
+| Homework | Đề (slide) | Route trên app | Code client | Code server | Bằng chứng | Task ID |
+|---|---|---|---|---|---|---|
+| **HW1**: Telemetry Reels Platform (20%) | Slide 19, code contract slide 30 | `/reels` | [client/src/features/reels/](client/src/features/reels/) | `server/src/models/EvidenceReel.js`, `server/src/models/AppealSignature.js`, `server/src/routes/reels.js` | [evidence/hw1/](evidence/hw1/) | `H1-xx` |
+| **HW2**: Agentic WebMCP Copilot (20%) | Slide 20, code contract slide 31 | `/copilot` (tool WebMCP đăng ký toàn app) | [client/src/features/agent/](client/src/features/agent/) | `server/src/routes/telemetry.js` | [evidence/hw2/](evidence/hw2/), [client/public/llms.txt](client/public/llms.txt), [client/public/robots.txt](client/public/robots.txt) | `H2-xx` |
+| **HW3**: Multi-Room Chat và Deploy (20%) | Slide 21, code contract slide 32 | `/chat` | [client/src/features/chat/](client/src/features/chat/) | `server/src/models/Message.js`, `server/src/routes/chat.js`, `server/src/middleware/verifyFirebaseToken.js`, `server/src/realtime/` | [evidence/hw3/](evidence/hw3/) | `H3-xx` |
+
+Phần dùng chung (không thuộc riêng homework nào):
+
+| Phần | Vị trí | Dùng bởi |
+|---|---|---|
+| Split Context + pure reducer | `client/src/context/` (`AppProvider.jsx`, `appReducer.js`) | HW1, HW2, HW3 |
+| Firebase v10 modular, API client | `client/src/lib/` (`firebase.js`, `api.js`) | HW2, HW3 |
+| Kết nối DB, Pusher server | `server/src/db.js`, `server/src/realtime/pusher.js` | HW1, HW3 |
+
+> Đường dẫn file trong bảng là kế hoạch; file nào chưa có nghĩa là task đó chưa làm. Trạng thái thật nằm ở [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
+
+## 2. Yêu cầu của từng homework nằm ở đâu
+
+### HW1: Telemetry Reels
+
+| Yêu cầu của đề | Nơi thực hiện |
+|---|---|
+| Feed dọc `100dvh`, scroll-snap, IntersectionObserver, `video.play().catch()` | `features/reels/ReelCard.jsx`, `features/reels/Reels.module.css` |
+| Recoil Telemetry HUD + marquee `@keyframes`, `prefers-reduced-motion` | `features/reels/RecoilTelemetryHud.jsx` |
+| Lọc derived theo người chơi (Himass/TanVuu) và giai đoạn giải, `AbortController` | `features/reels/ReelsPage.jsx` |
+| `AppealSignature` unique index `{ reelId, voterHash }`, endorse idempotent, `$inc`, 409 khi E11000 | `server/src/models/AppealSignature.js`, `server/src/routes/reels.js` |
+
+### HW2: Agentic WebMCP Copilot
+
+| Yêu cầu của đề | Nơi thực hiện |
+|---|---|
+| 3 tool `queryEvidenceTelemetry`, `compareBanTimeline` (read-only), `draftCommunityAppeal` (mutation, validate Zod) | `features/agent/webmcpRegistry.js` |
+| Đăng ký trong `useEffect`, `unregisterTool()` khi unmount, guard `'modelContext' in navigator` | `features/agent/useEvidenceMcp.js` |
+| Consent gate `requestUserInteraction()` trước mọi mutation | `features/agent/webmcpRegistry.js` |
+| `llms.txt`, `robots.txt`, chống prompt injection từ chat | `client/public/`, `features/agent/sanitize.js` |
+
+### HW3: Multi-Room Chat và Deploy
+
+| Yêu cầu của đề | Nơi thực hiện |
+|---|---|
+| Hai phòng: Community Appeal Hub, Hen Ho Nhung Khong Yeu | `features/chat/ChatPage.jsx` |
+| Hook Pusher không leak, deps `[roomId, dispatch]`, đúng 1 WebSocket qua 20 tin | `features/chat/useRealtimeRoom.js` |
+| Change Streams theo phòng → Pusher, có phục hồi lỗi | `server/src/realtime/changeStreams.js` |
+| Firebase v10 Google OAuth + `verifyFirebaseToken` trả 401 | `client/src/lib/firebase.js`, `server/src/middleware/verifyFirebaseToken.js` |
+| Drawer `@container` 600px, `aria-expanded`, 44×44px, contrast 4.5:1, Lighthouse ≥ 95 | `features/chat/ChatWorkspace.module.css` |
+| Deploy full-stack | URL ghi ở mục 4 |
+
+## 3. Chạy
+
+Cần Node 22 trở lên và một MongoDB replica set (Change Streams không chạy trên standalone).
+
+```bash
+# Ở gốc Lab05: MongoDB replica set một node
+docker compose up -d
+
+cd Homework_Lab05
+cp .env.example .env        # điền khóa Pusher và Firebase
+
+cd server && npm install && npm run dev   # http://localhost:3001
+cd ../client && npm install && npm run dev # http://localhost:5173
+```
+
+Kiểm chứng: `npm test` và `npm run lint` ở `client/`, `npm test` ở `server/`.
+
+## 4. Deploy
+
+| Thành phần | URL |
+|---|---|
+| Client | (điền sau khi deploy) |
+| API | (điền sau khi deploy) |
