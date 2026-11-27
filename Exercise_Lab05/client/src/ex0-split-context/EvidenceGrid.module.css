@@ -1,0 +1,159 @@
+/* Lưới co giãn theo bề rộng của chính nó (@container), không theo viewport, không cứng 800px. */
+.container {
+  container-type: inline-size;
+  container-name: evidence;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line); /* gap 1px lộ màu line = đường kẻ giữa các ô, không cần bóng đổ */
+}
+
+@container evidence (min-width: 34rem) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container evidence (min-width: 56rem) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- Card ---- */
+.card {
+  --status: var(--ok);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  background: var(--surface);
+}
+
+.card[data-status='warn'] {
+  --status: var(--warn);
+}
+
+.card[data-status='bad'] {
+  --status: var(--bad);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.status {
+  color: var(--status);
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Dải khung hình: 60 vạch mỗi giây. Lớp dưới = vạch rỗng, lớp trên = vạch đặc bị cắt bớt phần khung rớt. */
+.strip {
+  position: relative;
+  height: 1.25rem;
+  background-image: linear-gradient(90deg, var(--line) 0 2px, transparent 2px);
+  background-size: calc(100% / 60) 100%;
+}
+
+.stripFill {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--status) 0 2px, transparent 2px);
+  background-size: calc(100% / 60) 100%;
+  clip-path: inset(0 var(--dropped) 0 0);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-stretch: 112%;
+}
+
+.recoil {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+/* Kim nghiêng đúng bằng độ giật dọc, tính từ phương thẳng đứng. */
+.needle {
+  display: inline-block;
+  width: 2px;
+  height: 1.375rem;
+  background: var(--accent);
+  transform-origin: bottom center;
+  transform: rotate(var(--recoil));
+}
+
+.empty {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+/* ---- Phân trang ---- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.pager p {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pager button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
