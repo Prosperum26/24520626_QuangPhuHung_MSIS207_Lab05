@@ -22,6 +22,7 @@
 | 3 | Slide 16 vs 27 | Consent gọi qua `navigator.modelContext.requestUserInteraction` thay vì tham số `client` của `execute` | So với spec WebMCP |
 | 4 | Slide 25 | Read-modify-write gây lost update | Stress test 50 request đồng thời, so counter |
 | 5 | Slide 14 | Change Stream trên MongoDB standalone báo lỗi | Chạy `watch()` với mongo không có `--replSet` |
+| 6 | Phiên làm việc (E0-04) | Claude viết test "ThemeToggle không render lại" bằng `<Profiler onRender>` đếm số lần render. Test vẫn xanh khi cố tình cho `ThemeToggle` đọc `useAppState()`, vì `onRender` không được gọi khi update đến từ context. Đã thay bằng test render chỉ với `AppDispatchContext` | Trong `ThemeToggle.jsx` thêm `useAppState()`, chạy test cũ (bọc `<Profiler>`) vẫn pass; test mới thì fail |
 
 ## 3. Các mục audit
 
