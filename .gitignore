@@ -9,3 +9,6 @@ coverage/
 # Firebase Admin service account (để ngoài repo)
 *service-account*.json
 *firebase-adminsdk*.json
+
+# Report LaTeX (biên dịch trên Overleaf, giống Lab04)
+docs/report_*

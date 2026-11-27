@@ -1,0 +1,50 @@
+[
+  {
+    "action": "Click \"Trang sau\" (page 1 -> 2)",
+    "commits": 1,
+    "rendered": {
+      "FilterBar": 1,
+      "EvidenceGrid": 1,
+      "EvidenceCard": 6
+    },
+    "themeToggleRendered": false
+  },
+  {
+    "action": "Click \"Trang sau\" (page 2 -> 3)",
+    "commits": 1,
+    "rendered": {
+      "FilterBar": 1,
+      "EvidenceGrid": 1,
+      "EvidenceCard": 6
+    },
+    "themeToggleRendered": false
+  },
+  {
+    "action": "Click filter \"Himass\"",
+    "commits": 1,
+    "rendered": {
+      "FilterBar": 1,
+      "EvidenceGrid": 1,
+      "EvidenceCard": 6
+    },
+    "themeToggleRendered": false
+  },
+  {
+    "action": "Click theme toggle (dark -> light)",
+    "commits": 1,
+    "rendered": {
+      "FilterBar": 1,
+      "EvidenceGrid": 1,
+      "EvidenceCard": 6
+    },
+    "themeToggleRendered": false
+  },
+  {
+    "action": "Load /ex0 at 375px",
+    "horizontalOverflowPx": 0
+  },
+  {
+    "action": "Load /ex0 at 320px",
+    "horizontalOverflowPx": 0
+  }
+]

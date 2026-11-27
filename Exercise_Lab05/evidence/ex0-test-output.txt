@@ -1,0 +1,47 @@
+# Exercise 0 verification, 2026-11-27 15:34
+
+## npm test
+
+ RUN  v5.1.2 C:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/Exercise_Lab05/client
+
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > TOGGLE_THEME switches dark to light and back 17ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER sets the tag and resets to page 1 7ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER with null clears the filter 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_PAGE sets the current page 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > does not mutate the previous state 12ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > throws on an unknown action 4ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > initial state matches the contract 7ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has 20 clips with unique _id 22ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > every clip matches the Clip contract 18ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has clips for both players 1ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > is the initial evidenceList of the app state 1ms
+ ✓ src/App.test.jsx > App shell > renders the top-level heading 245ms
+ ✓ src/App.test.jsx > App shell > /ex0 shows the evidence dashboard 61ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > provides state and dispatch 179ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > syncs theme to <html data-theme> 42ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > hooks throw outside the provider 15ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > shows the first 6 clips and the page count 173ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > moves to the next page and back 147ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > toggles <html data-theme> on click 231ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > is a real button with both labels in the DOM (CSS hides the wrong one) 11ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > renders and dispatches with only the dispatch context 47ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > last page shows the remainder and disables next 173ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > filters by player and resets to page 1 134ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > "Tất cả" clears the filter 113ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > shows fps, recoil and a desync status below 55 fps 6ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > labels 59.4+ fps as stable and 55–59.3 as unstable 9ms
+
+ Test Files  6 passed (6)
+      Tests  26 passed (26)
+   Start at  15:34:32
+   Duration  34.37s (environment 74%, setup 19%, import 5%, tests 1%, transform 1%)
+
+
+## npm run lint
+
+> msis207-lab05-exercise-client@0.0.0 lint
+> eslint .
+
+
+## useEffect count in EvidenceGrid.jsx
+0
