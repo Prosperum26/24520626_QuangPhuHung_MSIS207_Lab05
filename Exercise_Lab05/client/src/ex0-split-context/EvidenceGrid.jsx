@@ -4,7 +4,7 @@ import EvidenceCard from './EvidenceCard.jsx';
 import styles from './EvidenceGrid.module.css';
 
 // Zero-effect: filter và slice là state dẫn xuất, tính ngay trong render (useMemo),
-// không lưu mảng đã cắt vào useState qua useEffect thứ cấp.
+// không lưu mảng đã cắt vào useState qua một effect thứ cấp.
 export default function EvidenceGrid() {
   const { evidenceList, filterTag, currentPage, pageSize } = useAppState();
   const dispatch = useAppDispatch();

@@ -8,4 +8,12 @@ describe('App shell', () => {
     render(<MemoryRouter><App /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
+
+  it('/ex0 shows the evidence dashboard', () => {
+    render(<MemoryRouter initialEntries={['/ex0']}><App /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 2, name: 'Kho bằng chứng handcam' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Lọc theo người chơi' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(6);
+    expect(screen.getByRole('button', { name: /Chuyển sang nền/ })).toBeInTheDocument();
+  });
 });
