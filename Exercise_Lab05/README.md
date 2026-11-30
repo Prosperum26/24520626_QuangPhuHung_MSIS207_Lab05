@@ -30,11 +30,23 @@ Một app (client + server) chứa 4 exercise. Mỗi exercise có folder client 
 ## 3. Chạy
 
 ```bash
-docker compose up -d          # ở gốc Lab05: MongoDB replica set
+# MongoDB: dùng container mongo:8.0 có sẵn (database lab05_exercise). Máy khác thì:
+#   docker run -d --name msis207-lab04-mongo -p 27017:27017 mongo:8.0
+docker start msis207-lab04-mongo
 cp .env.example .env          # trong Exercise_Lab05/
 
-cd server && npm install && npm run dev    # http://localhost:3001
-cd ../client && npm install && npm run dev # http://localhost:5173
+cd server && npm install && npm run seed && npm run dev   # http://localhost:3001
+cd ../client && npm install && npm run dev                # http://localhost:5173
 ```
 
-Kiểm chứng: `npm test` và `npm run lint` ở `client/`, `npm test` ở `server/`.
+Kiểm chứng: `npm test` và `npm run lint` ở `client/`, `npm test` ở `server/` (test server dùng `mongodb-memory-server`, không cần Docker).
+
+### Video mẫu (Ex 1)
+
+4 clip trong [client/public/reels/](client/public/reels/) là video giả lập (màu nền + test pattern + tên clip), dọc 360×640, 4 giây, khoảng 90 KB mỗi file. Tạo bằng ffmpeg:
+
+```bash
+ffmpeg -f lavfi -i "color=c=0x1b2a4a:s=360x640:r=30:d=4" -f lavfi -i "testsrc2=s=360x200:r=30:d=4" \
+  -filter_complex "[0][1]overlay=0:220,drawtext=fontfile='C\:/Windows/Fonts/arialbd.ttf':text='Himass M416 Erangel':fontcolor=white:fontsize=26:x=(w-text_w)/2:y=120" \
+  -c:v libx264 -pix_fmt yuv420p -profile:v baseline -crf 30 -movflags +faststart -an clip-1.mp4
+```

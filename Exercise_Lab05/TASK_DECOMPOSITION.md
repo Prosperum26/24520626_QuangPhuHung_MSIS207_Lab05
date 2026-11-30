@@ -100,7 +100,7 @@ Cấm read-modify-write (`findById` → `++` → `save()`).
 
 | ID | Việc | File | Xong khi |
 |---|---|---|---|
-| [ ] E1-01 | Tạo 4 video mẫu bằng ffmpeg; `.env` và `.env.example` trỏ container Lab04 | `client/public/reels/*.mp4`, `.env.example`, `README.md` | 4 file mp4 phát được trong trình duyệt, tổng < 1 MB |
+| [x] E1-01 | Tạo 4 video mẫu bằng ffmpeg; `.env` và `.env.example` trỏ container Lab04 | `client/public/reels/*.mp4`, `.env.example`, `README.md` | 4 file mp4 phát được trong trình duyệt, tổng < 1 MB |
 | [ ] E1-02 | Model `EvidenceReel` + script seed 4 reel (chỉ seed khi collection rỗng) | `models/EvidenceReel.js`, `models/EvidenceReel.test.js`, `seed.js`, `package.json` (`npm run seed`) | Test: thiếu field bắt buộc thì lỗi validate, `endorsements` mặc định 0, không nhận số âm |
 | [ ] E1-03 | `GET /api/v2/reels` và `PATCH /api/v2/reels/:id/endorse` dùng `$inc` | `routes/reels.js`, `routes/reels.test.js`, `app.js` | Test: GET trả danh sách; PATCH tăng 1; 404; 400; **50 PATCH song song → `endorsements` đúng 50** |
 | [ ] E1-04 | `ReelCard` + `Reels.module.css`: scroll-snap, `object-fit: cover`, observer, `play().catch()`, ticker, reduced-motion | `ReelCard.jsx`, `ReelCard.test.jsx`, `Reels.module.css` | Test (mock `IntersectionObserver` và `play`): vào khung thì play, ra khung thì pause, unmount thì disconnect, play bị từ chối thì chuyển muted |
