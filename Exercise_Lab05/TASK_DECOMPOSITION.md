@@ -104,7 +104,7 @@ Cấm read-modify-write (`findById` → `++` → `save()`).
 | [x] E1-02 | Model `EvidenceReel` + script seed 4 reel (chỉ seed khi collection rỗng) | `models/EvidenceReel.js`, `models/EvidenceReel.test.js`, `seed.js`, `package.json` (`npm run seed`) | Test: thiếu field bắt buộc thì lỗi validate, `endorsements` mặc định 0, không nhận số âm |
 | [x] E1-03 | `GET /api/v2/reels` và `PATCH /api/v2/reels/:id/endorse` dùng `$inc` | `routes/reels.js`, `routes/reels.test.js`, `app.js` | Test: GET trả danh sách; PATCH tăng 1; 404; 400; **50 PATCH song song → `endorsements` đúng 50** |
 | [x] E1-04 | `ReelCard` + `Reels.module.css`: scroll-snap, `object-fit: cover`, observer, `play().catch()`, ticker, reduced-motion | `ReelCard.jsx`, `ReelCard.test.jsx`, `Reels.module.css` | Test (mock `IntersectionObserver` và `play`): vào khung thì play, ra khung thì pause, unmount thì disconnect, play bị từ chối thì chuyển muted |
-| [ ] E1-05 | `reelsApi.js` + `Ex1Page` nối feed với API, route `/ex1` | `reelsApi.js`, `Ex1Page.jsx`, `Ex1Page.test.jsx`, `../App.jsx` | Test (mock `fetch`): hiện reel, bấm endorse thì số tăng theo server, unmount thì abort; lỗi mạng hiện thông báo |
+| [x] E1-05 | `reelsApi.js` + `Ex1Page` nối feed với API, route `/ex1` | `reelsApi.js`, `Ex1Page.jsx`, `Ex1Page.test.jsx`, `../App.jsx` | Test (mock `fetch`): hiện reel, bấm endorse thì số tăng theo server, unmount thì abort; lỗi mạng hiện thông báo |
 | [ ] E1-06 | Bằng chứng Sprint 2 trên Edge thật: lướt nhanh thì chỉ 1 video đang phát; 50 request endorse đồng thời lên server thật → counter tăng đúng 50; ảnh desktop và mobile | `evidence/ex1-*.png`, `evidence/ex1-autoplay-log.json`, `evidence/ex1-stress.txt` | File có trong `evidence/` |
 
 ### Commit

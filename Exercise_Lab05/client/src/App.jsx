@@ -1,13 +1,14 @@
 import { NavLink, Route, Routes } from 'react-router';
 import { AppProvider } from './ex0-split-context/AppProvider.jsx';
 import Ex0Page from './ex0-split-context/Ex0Page.jsx';
+import Ex1Page from './ex1-reels/Ex1Page.jsx';
 
 // Mỗi exercise một folder trong src/: ex0-split-context, ex1-reels, ex2-realtime, ex3-webmcp.
 // Bảng exercise → folder → sprint ở Exercise_Lab05/README.md.
 // AppProvider (Ex 0) bọc toàn app để Ex 2 dùng lại useAppDispatch.
 const EXERCISES = [
   { path: '/ex0', label: 'Exercise 0', element: <Ex0Page /> },
-  { path: '/ex1', label: 'Exercise 1', element: <p>Exercise 1: chưa làm.</p> },
+  { path: '/ex1', label: 'Exercise 1', element: <Ex1Page /> },
   { path: '/ex2', label: 'Exercise 2', element: <p>Exercise 2: chưa làm.</p> },
   { path: '/ex3', label: 'Exercise 3', element: <p>Exercise 3: chưa làm.</p> },
 ];

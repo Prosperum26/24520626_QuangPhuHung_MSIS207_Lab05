@@ -72,7 +72,7 @@ export default function ReelCard({ reel, onEndorse }) {
 
       <div className={styles.info}>
         <p className={styles.tag}>{reel.tag}</p>
-        <h2 className={styles.title}>{reel.title}</h2>
+        <h3 className={styles.title}>{reel.title}</h3>
         {/* Ticker CSS thuần thay react-ticker: 2 bản nội dung nối nhau, trượt -50% bằng translate3d. */}
         <div className={styles.ticker}>
           <div className={styles.tickerTrack}>
