@@ -2,17 +2,14 @@ import { LogIn, LogOut, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppState } from '../ex0-split-context/AppProvider.jsx';
 import { fetchMessages, postMessage } from './chatApi.js';
+import { ROOMS } from './rooms.js';
 import { signInWithGoogle, signOutUser } from './firebase.js';
 import styles from './Ex2Page.module.css';
 import { useAuthUser } from './useAuthUser.js';
 import { useRealtimeRoom } from './useRealtimeRoom.js';
 
-// Ex 2: chat realtime hai phòng của case study.
+// Ex 2: chat realtime hai phòng của case study (ROOMS ở rooms.js).
 // Phòng và tin nhắn nằm trong reducer chung (Ex 0); socket nằm trong useRealtimeRoom.
-const ROOMS = [
-  { id: 'community-appeal', name: 'Community Appeal Hub', note: 'Kháng cáo, tranh luận bằng chứng' },
-  { id: 'hen-ho', name: 'Hẹn Hò Nhưng Không Yêu', note: 'Phòng tán gẫu sau trận' },
-];
 
 const STATUS_LABEL = {
   connecting: 'Đang kết nối',

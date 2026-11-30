@@ -11,11 +11,12 @@ export async function fetchMessages(roomId, signal) {
   return readJson(await fetch(`${API_URL}/api/v2/rooms/${roomId}/messages`, { signal }));
 }
 
-export async function postMessage(roomId, text, idToken) {
+/** role 'agent' khi tin do tool WebMCP gửi (Ex 3.2), sau khi người dùng đã xác nhận. */
+export async function postMessage(roomId, text, idToken, role = 'human') {
   const res = await fetch(`${API_URL}/api/v2/rooms/${roomId}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(role === 'human' ? { text } : { text, role }),
   });
   return readJson(res);
 }
