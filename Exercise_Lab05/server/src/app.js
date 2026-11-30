@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { reelsRouter } from './routes/reels.js';
 
 // Tạo app không kết nối DB để test bằng supertest. Route thật mount ở đây khi làm task.
 export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
@@ -10,6 +11,8 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });
   });
+
+  app.use(reelsRouter); // Ex 1.2
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' });
