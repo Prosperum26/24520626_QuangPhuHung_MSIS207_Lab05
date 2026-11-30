@@ -60,11 +60,66 @@ Nguồn: slide 7, 8, 9, 23 trong [docs/Context.md](../docs/Context.md). Chỉ cl
 
 ## Exercise 1 (Sprint 2) → `client/src/ex1-reels/`, `server/src/`
 
-- [ ] E1-01 `ReelCard` IntersectionObserver, `play().catch()`, cleanup (Ex 1.1)
-- [ ] E1-02 `Reels.module.css` scroll-snap, `object-fit: cover`, marquee, reduced-motion (Ex 1.1)
-- [ ] E1-03 Model `EvidenceReel` Mongoose 8, `endorsements` Number (Ex 1.2)
-- [ ] E1-04 `PATCH /api/v2/reels/:id/endorse` dùng `$inc`, 404 khi không có (Ex 1.2)
-- [ ] E1-05 Sprint 2: nối nút endorse với API; stress test đồng thời, bằng chứng auto-pause → `evidence/ex1-*`
+Nguồn: slide 10, 11, 12, 24, 25 trong [docs/Context.md](../docs/Context.md).
+
+### Môi trường
+
+- MongoDB: dùng lại container có sẵn `msis207-lab04-mongo` (mongo:8.0, standalone), database riêng `lab05_exercise`. Ex 1 không cần Change Streams nên standalone đủ; replica set để Ex 2 tính.
+- `Exercise_Lab05/.env` (gitignored): `MONGODB_URI=mongodb://localhost:27017/lab05_exercise`, `PORT=3001`, `CLIENT_ORIGIN=http://localhost:5173`, `VITE_API_URL=http://localhost:3001`. Sửa `.env.example` cho khớp.
+- Video: 4 clip mp4 dọc 360×640, 4 giây, tạo một lần bằng ffmpeg (test pattern + chữ tên clip), mỗi file khoảng 100–200 KB, commit ở `client/public/reels/`. Lệnh tạo ghi trong README Exercise.
+- Test server: `mongodb-memory-server` (đã cài), không đụng DB thật.
+
+### Contract
+
+**Model `EvidenceReel`** (slide 25), file `server/src/models/EvidenceReel.js`:
+
+| Field | Kiểu |
+|---|---|
+| `title` | String, required, trim |
+| `tag` | String, enum `Himass` / `TanVuu`, required (thêm so với slide để lọc theo người chơi ở Ex 3) |
+| `videoUrl` | String, required |
+| `fps` | Number, required, default 60 |
+| `verticalRecoilDeg` | Number, required |
+| `endorsements` | Number, default 0, min 0 |
+| timestamps | `{ timestamps: true }`; index `{ createdAt: -1, endorsements: -1 }` |
+
+**API** (Express 5, không try/catch, lỗi async tự vào error handler):
+
+| Method | Path | Trả về |
+|---|---|---|
+| GET | `/api/v2/reels` | 200, mảng reel mới nhất trước |
+| PATCH | `/api/v2/reels/:id/endorse` | 200 reel sau khi `$inc` (`{ new: true, runValidators: true }`); 404 `{ error: 'Reel not found' }`; 400 `{ error: 'Invalid reel id' }` khi id không phải ObjectId |
+
+Cấm read-modify-write (`findById` → `++` → `save()`).
+
+**Client:** `reelsApi.js` có `fetchReels(signal)` và `endorseReel(id)`, kiểm `res.ok`. `Ex1Page` giữ `reels` bằng `useState([])`, fetch trong `useEffect` có `AbortController` và cleanup `abort()`; endorse xong thì thay đúng reel theo `_id` bằng dữ liệu server trả về.
+
+**ReelCard** (slide 10, 24): `IntersectionObserver({ threshold: 0.75 })`, vào khung thì `play().catch(() => setMuted(true))`, ra khung thì `pause()`, unmount thì `disconnect()`. Nút phát/dừng có `aria-pressed`; nút endorse hiện số lượt. Dải telemetry chạy ngang bằng `@keyframes` + `translate3d`, tắt khi `prefers-reduced-motion: reduce`.
+
+### Task
+
+| ID | Việc | File | Xong khi |
+|---|---|---|---|
+| [ ] E1-01 | Tạo 4 video mẫu bằng ffmpeg; `.env` và `.env.example` trỏ container Lab04 | `client/public/reels/*.mp4`, `.env.example`, `README.md` | 4 file mp4 phát được trong trình duyệt, tổng < 1 MB |
+| [ ] E1-02 | Model `EvidenceReel` + script seed 4 reel (chỉ seed khi collection rỗng) | `models/EvidenceReel.js`, `models/EvidenceReel.test.js`, `seed.js`, `package.json` (`npm run seed`) | Test: thiếu field bắt buộc thì lỗi validate, `endorsements` mặc định 0, không nhận số âm |
+| [ ] E1-03 | `GET /api/v2/reels` và `PATCH /api/v2/reels/:id/endorse` dùng `$inc` | `routes/reels.js`, `routes/reels.test.js`, `app.js` | Test: GET trả danh sách; PATCH tăng 1; 404; 400; **50 PATCH song song → `endorsements` đúng 50** |
+| [ ] E1-04 | `ReelCard` + `Reels.module.css`: scroll-snap, `object-fit: cover`, observer, `play().catch()`, ticker, reduced-motion | `ReelCard.jsx`, `ReelCard.test.jsx`, `Reels.module.css` | Test (mock `IntersectionObserver` và `play`): vào khung thì play, ra khung thì pause, unmount thì disconnect, play bị từ chối thì chuyển muted |
+| [ ] E1-05 | `reelsApi.js` + `Ex1Page` nối feed với API, route `/ex1` | `reelsApi.js`, `Ex1Page.jsx`, `Ex1Page.test.jsx`, `../App.jsx` | Test (mock `fetch`): hiện reel, bấm endorse thì số tăng theo server, unmount thì abort; lỗi mạng hiện thông báo |
+| [ ] E1-06 | Bằng chứng Sprint 2 trên Edge thật: lướt nhanh thì chỉ 1 video đang phát; 50 request endorse đồng thời lên server thật → counter tăng đúng 50; ảnh desktop và mobile | `evidence/ex1-*.png`, `evidence/ex1-autoplay-log.json`, `evidence/ex1-stress.txt` | File có trong `evidence/` |
+
+### Commit
+
+1. `docs(ex1): plan exercise 1 tasks and contract`
+2. `chore(ex1): sample reel videos and local mongo env`: E1-01
+3. `feat(ex1-server): evidence reel model and seed`: E1-02
+4. `feat(ex1-server): atomic endorse endpoint with $inc`: E1-03
+5. `feat(ex1): reel card with intersection observer autoplay`: E1-04
+6. `feat(ex1): reels feed wired to endorse api`: E1-05
+7. `docs(ex1): sprint 2 evidence`: E1-06
+
+### Kiểm chứng
+
+Client: `npm test`, `npm run lint`, `npm run build`. Server: `npm test`. `grep -rn "\.save()\|findById(" server/src/routes` ra 0 dòng.
 
 ## Exercise 2 (Sprint 3) → `client/src/ex2-realtime/`, `server/src/`
 
