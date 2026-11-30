@@ -2,6 +2,8 @@ import Pusher from 'pusher-js';
 import { useEffect, useState } from 'react';
 import { useAppDispatch } from '../ex0-split-context/AppProvider.jsx';
 
+const PUSHER_KEY = import.meta.env.VITE_PUSHER_KEY;
+
 /**
  * Ex 2.1 (slide 21): một socket cho một phòng, không leak.
  * - deps chỉ [roomId, dispatch]: tin mới về không mở socket mới (dispatch ổn định).
@@ -13,11 +15,12 @@ import { useAppDispatch } from '../ex0-split-context/AppProvider.jsx';
  */
 export function useRealtimeRoom(roomId) {
   const dispatch = useAppDispatch();
-  const [status, setStatus] = useState('connecting');
+  const [status, setStatus] = useState(PUSHER_KEY ? 'connecting' : 'disabled');
 
   useEffect(() => {
+    if (!PUSHER_KEY) return undefined; // thiếu .env: trang vẫn chạy, chỉ không có realtime
     const channelName = `room-${roomId}`;
-    const pusher = new Pusher(import.meta.env.VITE_PUSHER_KEY, {
+    const pusher = new Pusher(PUSHER_KEY, {
       cluster: import.meta.env.VITE_PUSHER_CLUSTER,
     });
     pusher.connection.bind('state_change', ({ current }) => setStatus(current));
