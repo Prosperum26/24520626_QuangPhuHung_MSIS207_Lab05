@@ -1,0 +1,105 @@
+{
+  "capturedAt": "2026-11-30T08:43:19.963Z",
+  "browser": "Edg/158.0.4370.45",
+  "shim": "client/src/ex3-webmcp/modelContextShim.js",
+  "steps": [
+    {
+      "step": "Load /ex3",
+      "shimInstalled": true,
+      "tools": [
+        {
+          "name": "searchEvidenceClips",
+          "readOnlyHint": true
+        },
+        {
+          "name": "sendSupportMessage",
+          "readOnlyHint": false
+        },
+        {
+          "name": "mutateReelTelemetry",
+          "readOnlyHint": false
+        }
+      ]
+    },
+    {
+      "step": "searchEvidenceClips { player: \"Himass\" }",
+      "dialogOpened": false,
+      "writeRequests": 0,
+      "result": [
+        "Himass handcam: AKM tap fire",
+        "Himass handcam: spray M416 Erangel"
+      ]
+    },
+    {
+      "step": "Signed in (custom token, test user lab05-evidence-bot)"
+    },
+    {
+      "step": "sendSupportMessage → Huỷ",
+      "dialogShowedArgs": true,
+      "focusedButtonWhenOpened": "Huỷ",
+      "toolResult": "Action canceled by user",
+      "writeRequestsDuringCall": 0,
+      "messagesInRoomBefore": 5,
+      "messagesInRoomAfter": 5
+    },
+    {
+      "step": "sendSupportMessage → Đồng ý",
+      "toolResult": {
+        "_id": "6b0d37246394a4e6ec116c65",
+        "roomId": "hen-ho",
+        "role": "agent"
+      },
+      "writeRequests": [
+        "POST /api/v2/rooms/hen-ho/messages"
+      ],
+      "messagesInRoomAfter": 6,
+      "savedMessage": {
+        "role": "agent",
+        "senderUid": "lab05-evidence-bot",
+        "senderName": "Lab05 Evidence Bot",
+        "text": "Agent: đề nghị BTC xem lại handcam Beryl của TanVuu"
+      },
+      "shownInEx2ViaPusherWithAgentLabel": true
+    },
+    {
+      "step": "mutateReelTelemetry → Đồng ý",
+      "reel": "TanVuu handcam: Beryl full-auto Miramar",
+      "fpsBefore": 59.8,
+      "fpsInDbAfter": 59.9,
+      "tableShowsNewFps": "59.9",
+      "toolResult": {
+        "_id": "6b0d23c7f0aa0024c423d01f",
+        "fps": 59.9,
+        "verticalRecoilDeg": 16.1
+      }
+    },
+    {
+      "step": "Mobile 375px",
+      "horizontalOverflowPx": 0
+    },
+    {
+      "step": "Navigate /ex3 → /ex0",
+      "toolsOnEx3": 3,
+      "toolsAfterLeaving": 0
+    },
+    {
+      "step": "12 POST liên tiếp không token",
+      "statuses": [
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        429,
+        429,
+        429,
+        429
+      ],
+      "first429At": 9,
+      "note": "2 lần ghi thật ở bước 5 và 6 đã dùng 2/10 lượt trong cùng cửa sổ 1 phút, nên 401 chỉ còn 8 lần trước 429."
+    }
+  ]
+}

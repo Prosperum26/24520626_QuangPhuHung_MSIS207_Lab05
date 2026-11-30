@@ -14,10 +14,10 @@ Một app (client + server) chứa 4 exercise. Mỗi exercise có folder client 
 | **Ex 1.2** | Express 5, Mongoose 8 `$inc` | Sprint 2 | `/ex1` | [client/src/ex1-reels/](client/src/ex1-reels/) (`Ex1Page.jsx`, `reelsApi.js`: nút endorse gọi API) | [server/src/models/EvidenceReel.js](server/src/models/EvidenceReel.js), [server/src/routes/reels.js](server/src/routes/reels.js), [server/src/seed.js](server/src/seed.js) | `E1-xx` |
 | **Ex 2.1** | WebSocket không leak, Firebase modular | Sprint 3 | `/ex2` | [client/src/ex2-realtime/](client/src/ex2-realtime/) (`useRealtimeRoom.js`, `firebase.js`, `useAuthUser.js`, `Ex2Page.jsx`, `chatApi.js`); state phòng và tin ở `ex0-split-context/appReducer.js` | [server/src/firebaseAdmin.js](server/src/firebaseAdmin.js), [server/src/middleware/verifyFirebaseToken.js](server/src/middleware/verifyFirebaseToken.js), [server/src/routes/messages.js](server/src/routes/messages.js) | `E2-01…08` |
 | **Ex 2.2** | Change Streams → Pusher | Sprint 3 | `/ex2` | [client/src/ex2-realtime/](client/src/ex2-realtime/) (nhận event `new-message`) | [server/src/models/Message.js](server/src/models/Message.js), [server/src/realtime/changeStream.js](server/src/realtime/changeStream.js), [server/src/realtime/pusher.js](server/src/realtime/pusher.js) | `E2-01…08` |
-| **Ex 3.1** | WebMCP `registerTool` read-only | Sprint 3 | `/ex3` | [client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`useEvidenceMcp.js`) | Không có | `E3-xx` |
-| **Ex 3.2** | Consent gate, `llms.txt` | Sprint 3 | `/ex3` | [client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`sendSupportMessage.js`), `client/public/llms.txt` | Không có | `E3-xx` |
+| **Ex 3.1** | WebMCP `registerTool` read-only | Sprint 3 | `/ex3` | [client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`useEvidenceMcp.js`, `modelContextShim.js`, `Ex3Page.jsx`); shim cài ở `client/src/main.jsx` | Không có | `E3-03`, `E3-04`, `E3-06` |
+| **Ex 3.2** | Consent gate, `llms.txt`, Challenge D | Sprint 3 | `/ex3` | [client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`useWebMcpChatTools.js`, `ConsentDialog.jsx`, `consentBridge.js`), [client/public/llms.txt](client/public/llms.txt); nhãn agent ở `ex2-realtime/Ex2Page.jsx` | [server/src/middleware/writeLimiter.js](server/src/middleware/writeLimiter.js), `PATCH /telemetry` trong [server/src/routes/reels.js](server/src/routes/reels.js), `role: 'agent'` trong [server/src/routes/messages.js](server/src/routes/messages.js) | `E3-01`, `E3-02`, `E3-05`, `E3-07` |
 
-> Trạng thái: **Ex 0, Ex 1 và Ex 2 đã xong**; Ex 3 chưa làm (tên file ở hai dòng Ex 3 là kế hoạch). Trạng thái từng task: [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md). Bằng chứng lưu ở [evidence/](evidence/), tên file bắt đầu bằng `ex0-`, `ex1-`, `ex2-`, `ex3-`.
+> Trạng thái: **cả 4 exercise đã xong**. Trạng thái từng task: [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md). Bằng chứng lưu ở [evidence/](evidence/), tên file bắt đầu bằng `ex0-`, `ex1-`, `ex2-`, `ex3-`.
 
 ## 2. Sprint ghép exercise nào
 
@@ -75,6 +75,33 @@ Bằng chứng:
 - `ex2-websocket-log.json` và `ex2-01…04-*.png`: tin được ghi thẳng vào MongoDB bằng `mongosh` (không qua API), Change Stream đẩy qua Pusher tới Edge. `pusherSocketsOpen` luôn là 1 sau 10 tin và sau 60 tin. Đổi phòng thì đóng 1 socket và mở 1 socket mới. 5 tin của phòng cũ ghi sau khi đổi phòng không hiện. Lúc load có 2 socket created và 1 closed vì React StrictMode ở dev chạy effect hai lần; đây cũng là bằng chứng cleanup có chạy.
 - `ex2-auth.txt`: gọi API thật. Không có token → 401, token giả → 401, ID token Firebase thật → 201 với `senderUid` lấy từ token (body cố gửi `senderUid: 'hacker'` nhưng bị bỏ qua), phòng sai → 400. ID token lấy bằng `createCustomToken` + `signInWithCustomToken` cho user kiểm thử `lab05-evidence-bot`, không in token ra file.
 - `ex2-test-output.txt`: toàn bộ test server và client.
+
+### Exercise 3 (slide 15, 16, 17, 27, 28 Challenge D, 31) → `/ex3`, folder `client/src/ex3-webmcp/`
+
+Chưa trình duyệt nào có sẵn `navigator.modelContext`, còn `@webmcp/runtime` ở slide 31 không tồn tại trên npm (`npm view` trả 404). Vì vậy bài dùng **shim tự viết** `modelContextShim.js` theo đúng API của slide (`registerTool`, `unregisterTool`, `execute(args, client)`, `client.requestUserInteraction`). Shim chỉ được cài khi trình duyệt chưa có API thật. Shim có thêm `listTools` và `callTool` để trang `/ex3` giả lập một agent gọi tool.
+
+| Yêu cầu của đề | Nơi thực hiện |
+|---|---|
+| `registerTool` trong `useEffect`, guard `'modelContext' in navigator`, `unregisterTool` khi unmount | `useEvidenceMcp.js`, `useWebMcpChatTools.js` |
+| Ex 3.1: `searchEvidenceClips` với `readOnlyHint: true`, đọc state client-side (danh sách reel đã tải), không gọi network | `useEvidenceMcp.js` |
+| Ex 3.2: `sendSupportMessage` gọi `await client.requestUserInteraction({ reason })` **trước** khi gọi network; huỷ thì throw `Action canceled by user` | `useWebMcpChatTools.js` |
+| Challenge D (slide 28): tool nguy hiểm `mutateReelTelemetry` có consent gate; server `PATCH /api/v2/reels/:id/telemetry` cần token, chỉ nhận 2 field, có min/max | `useWebMcpChatTools.js`, `server/src/routes/reels.js`, `server/src/models/EvidenceReel.js` |
+| Hộp thoại xác nhận: `<dialog>` + `showModal()`, hiện đúng tool và tham số, nút Huỷ nhận focus trước, Esc là huỷ | `ConsentDialog.jsx` |
+| Tin do agent khởi tạo (slide 17): lưu `role: 'agent'`, ở `/ex2` hiện nhãn "Agent · đã duyệt" | `server/src/routes/messages.js`, `ex2-realtime/Ex2Page.jsx` |
+| `/public/llms.txt`: API schema, rate limit, chính sách bảo mật, cảnh báo prompt injection | `client/public/llms.txt` (chỉ ghi những gì code thật sự làm) |
+| Rate limit được công bố trong `llms.txt`: route ghi 10 request/phút/IP, vượt thì 429 | `server/src/middleware/writeLimiter.js`, gắn ở `server/src/app.js` |
+| React 9 refactor (slide 16): bỏ `styled-components`, `phosphor-react` | App dùng CSS Modules + `lucide-react` từ đầu, không có code cũ cần thay |
+
+Bằng chứng (`ex3-webmcp-log.json`, `ex3-01…06-*.png`, Edge thật, không có bước tay):
+- Load `/ex3`: 3 tool, `searchEvidenceClips` là `readOnlyHint: true`. Gọi tool này: có kết quả, không mở hộp thoại, 0 request ghi.
+- `sendSupportMessage` → hộp thoại hiện đúng tham số (`ex3-02`), nút Huỷ có focus. **Huỷ**: tool trả `Action canceled by user`, **0 request ghi**, số tin trong phòng không đổi.
+- **Đồng ý**: đúng 1 `POST /api/v2/rooms/hen-ho/messages`, tin lưu với `role: 'agent'` và `senderUid` lấy từ token, tab `/ex2` nhận tin qua Pusher kèm nhãn agent (`ex3-04`). Ảnh có 3 tin agent: 2 tin đầu (15:41, 15:42) là của hai lần chạy script trước bị lỗi ở bước chờ, nhưng tin vẫn được gửi thật qua đúng luồng xác nhận.
+- `mutateReelTelemetry` → Đồng ý: fps trong DB đổi 59.8 → 59.9, bảng trên trang cập nhật (`ex3-05`). Sau đó script trả DB về 59.8.
+- Rời `/ex3` sang `/ex0`: `listTools()` từ 3 về **0**, không còn tool ma.
+- 12 POST liên tiếp: 8 lần 401 rồi 429. Hai lần ghi thật ở trên đã dùng 2 trong 10 lượt của cùng cửa sổ 1 phút.
+- `ex3-test-output.txt`: toàn bộ test (server 46, client 100).
+
+Đăng nhập trong script bằng custom token của user kiểm thử `lab05-evidence-bot` (`signInWithCustomToken` qua đúng module Firebase app đang dùng). Token chỉ nằm trong bộ nhớ của script.
 
 ## 4. Chạy
 

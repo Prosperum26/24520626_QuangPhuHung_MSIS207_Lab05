@@ -1,0 +1,157 @@
+# Ex 3 test output (2026-11-30T15:43:37)
+
+## server: npx vitest run --reporter=verbose
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Missing token" without a Bearer header 24ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Missing token" for a non-Bearer scheme 4ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Unauthorized" when Firebase rejects the token 3ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > puts the decoded token on req.user and continues 3ms
+ ✓ src/models/Message.test.js > Message schema > has the two rooms of the case study 1ms
+ ✓ src/models/Message.test.js > Message schema > accepts a valid message, defaults role to human and trims text 4ms
+ ✓ src/models/Message.test.js > Message schema > requires roomId, senderUid, senderName and text 1ms
+ ✓ src/models/Message.test.js > Message schema > rejects unknown rooms, unknown roles and text over 500 characters 0ms
+ ✓ src/models/Message.test.js > Message schema > has timestamps 0ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > accepts a valid reel and defaults endorsements to 0 7ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > requires title, tag, videoUrl and verticalRecoilDeg 3ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > rejects negative endorsements and unknown tags 1ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > stores numbers as numbers (not strings like legacy likes) 1ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > declares the { createdAt: -1, endorsements: -1 } index 1ms
+ ✓ src/app.test.js > app > GET /api/health returns ok 26ms
+ ✓ src/app.test.js > app > unknown route returns 404 JSON 5ms
+ ✓ src/middleware/writeLimiter.test.js > write rate limit (Ex 3.2, llms.txt) > allows 10 writes per minute per IP, then answers 429 82ms
+ ✓ src/middleware/writeLimiter.test.js > write rate limit (Ex 3.2, llms.txt) > shares the budget with the telemetry PATCH 29ms
+ ✓ src/middleware/writeLimiter.test.js > write rate limit (Ex 3.2, llms.txt) > does not limit reads or the Ex 1 endorse stress route 35ms
+ ✓ src/middleware/writeLimiter.test.js > write rate limit (Ex 3.2, llms.txt) > each app instance has its own counter 3ms
+ ✓ src/models/EvidenceReel.test.js > seedReels > inserts the sample reels into an empty collection 27ms
+ ✓ src/models/EvidenceReel.test.js > seedReels > does nothing when reels already exist 10ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > returns 401 without a token and leaves the reel unchanged 75ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > updates fps and verticalRecoilDeg and returns the new reel 13ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > ignores fields other than fps and verticalRecoilDeg 7ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 401 without a token and writes nothing 47ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 401 for a rejected token and writes nothing 7ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > creates the message with sender taken from the token, not the body 15ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > stores role "agent" when the client marks the message as agent-initiated (Ex 3.2) 6ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 400 for an unknown role 5ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 400 for an unknown room 3ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 400 for empty text 5ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > returns 400 when no telemetry field is given 5ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > returns 400 for out-of-range values (fps 1–240, recoil 0–90) 19ms
+ ✓ src/routes/reelsTelemetry.test.js > PATCH /api/v2/reels/:id/telemetry (Challenge D) > returns 400 for an invalid id and 404 for a missing reel 8ms
+ ✓ src/routes/messages.test.js > GET /api/v2/rooms/:roomId/messages > returns the latest 50 messages of that room, oldest first 21ms
+ ✓ src/routes/messages.test.js > GET /api/v2/rooms/:roomId/messages > returns 400 for an unknown room 3ms
+ ✓ src/routes/reels.test.js > GET /api/v2/reels > returns all reels, newest first 56ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > increments endorsements by 1 and returns the updated reel 8ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > returns 404 for a reel that does not exist 4ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > returns 400 for an invalid id 3ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > is atomic: 50 concurrent requests add exactly 50 94ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > pushes each insert to room-<roomId> as new-message with a string _id 469ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > ignores updates and deletes 506ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > closes a failed stream and opens a new one after retryMs 952ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > a failing Pusher call is logged and does not stop the stream 498ms
+ Test Files  9 passed (9)
+      Tests  46 passed (46)
+   Duration  3.98s (tests 53%, import 45%, transform 1%)
+
+## client: npx vitest run --reporter=verbose
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > TOGGLE_THEME switches dark to light and back 2ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER sets the tag and resets to page 1 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER with null clears the filter 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_PAGE sets the current page 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > does not mutate the previous state 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > throws on an unknown action 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > initial state matches the contract 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > starts in community-appeal with no messages 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_ROOM switches room and clears the old messages 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_ROOM to the same room keeps state unchanged 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_MESSAGES replaces the list 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE adds to the end 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE ignores a duplicate _id (POST response and Pusher event) 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE ignores a message from another room 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > chat actions do not mutate the previous state 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > registers, lists (without execute) and unregisters tools 2ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > listTools returns the same array until the tool list changes 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > throws when a tool name is registered twice 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > notifies subscribers on register and unregister 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > callTool runs execute(args, client) 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > client.requestUserInteraction asks the consent UI with tool name, args and reason 1ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > createModelContext > denies by default when no consent UI is mounted 0ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > installModelContextShim > installs navigator.modelContext only when missing 0ms
+ ✓ src/ex3-webmcp/modelContextShim.test.js > installModelContextShim > keeps a native implementation if the browser has one 0ms
+ ✓ src/ex2-realtime/useAuthUser.test.jsx > useAuthUser > is undefined while Firebase is still checking, then follows the auth state 18ms
+ ✓ src/ex2-realtime/useAuthUser.test.jsx > useAuthUser > unsubscribes the auth listener on unmount 2ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > registers searchEvidenceClips as read-only with a JSON schema 17ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > filters by player and returns telemetry fields only 3ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > rejects an unknown player 3ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > never asks for consent and never touches the network 4ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > reads the latest reels without re-registering 3ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > unregisters on unmount (no ghost tool) 2ms
+ ✓ src/ex3-webmcp/useEvidenceMcp.test.jsx > useEvidenceMcp (Ex 3.1) > does nothing when the browser has no navigator.modelContext 1ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > opens one socket and subscribes to room-<roomId> 19ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > keeps a single socket while 20 messages arrive and dispatches each one 5ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > switching room tears down unbind_all → unsubscribe → disconnect, then opens the new room 3ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > unmount tears down the socket 2ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > reports the Pusher connection state 2ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > useWebMcpChatTools: registration > registers sendSupportMessage and mutateReelTelemetry as non read-only 17ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > useWebMcpChatTools: registration > unregisters both tools on unmount 2ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > sendSupportMessage (Ex 3.2) > cancel → no network call at all 5ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > sendSupportMessage (Ex 3.2) > approve → POST with Bearer token and role "agent" 4ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > sendSupportMessage (Ex 3.2) > rejects invalid input before asking for consent 3ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > sendSupportMessage (Ex 3.2) > requires a signed-in user before asking for consent 2ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > sendSupportMessage (Ex 3.2) > uses the latest user without re-registering 3ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > mutateReelTelemetry (Challenge D) > cancel → no network call at all 2ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > mutateReelTelemetry (Challenge D) > approve → PATCH only the telemetry fields and report the updated reel 2ms
+ ✓ src/ex3-webmcp/useWebMcpChatTools.test.jsx > mutateReelTelemetry (Challenge D) > rejects invalid input before asking for consent 2ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > shows the first 6 clips and the page count 90ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > provides state and dispatch 114ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > syncs theme to <html data-theme> 61ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > hooks throw outside the provider 8ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > observes its container with threshold 0.75 30ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > plays when it enters the viewport and pauses when it leaves 14ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > disconnects the observer on unmount 3ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > falls back to muted when autoplay is blocked 8ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > stays closed until a tool asks for consent 17ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > shows the tool, the reason and the exact arguments 58ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > loads the history of the active room into the live region 93ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > lists the 3 registered tools with read-only / needs-consent labels 92ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > loads reels from GET /api/v2/reels 86ms
+ ✓ src/App.test.jsx > App shell > renders the top-level heading 88ms
+ ✓ src/App.test.jsx > App shell > /ex0 shows the evidence dashboard 15ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > moves to the next page and back 96ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > play button reflects playback with aria-pressed 51ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > shows the endorsement count and calls onEndorse with the reel id 70ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > shows telemetry in the ticker; the loop copy is hidden from screen readers 7ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > approve resolves and closes 46ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > cancel rejects with "Action canceled by user" 63ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > Esc (dialog cancel event) rejects 5ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > focuses Huỷ first so Enter does not approve by accident 4ms
+ ✓ src/ex3-webmcp/ConsentDialog.test.jsx > ConsentDialog > unmounting while a request is pending rejects it 2ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > locks the composer and offers Google sign-in when signed out 23ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > endorse sends PATCH and shows the count returned by the server 50ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > aborts the request on unmount 2ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > shows an error when the list cannot be loaded 13ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > toggles <html data-theme> on click 176ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > is a real button with both labels in the DOM (CSS hides the wrong one) 7ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > shows an error when endorse fails and keeps the old count 79ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > renders and dispatches with only the dispatch context 69ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > last page shows the remainder and disables next 173ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > filters by player and resets to page 1 128ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > "Tất cả" clears the filter 107ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > shows fps, recoil and a desync status below 55 fps 1ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > labels 59.4+ fps as stable and 55–59.3 as unstable 2ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > runs a read-only tool and shows the result in the live log, without a dialog 280ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > sends the message with a Bearer ID token and shows it once 288ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > labels agent-initiated messages (Ex 3.2) 13ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > shows messages pushed by Pusher in the live region 5ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > switching room loads that room and listens to it 43ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > shows an alert when sending fails 139ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has 20 clips with unique _id 2ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > every clip matches the Clip contract 1ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has clips for both players 0ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > is the initial evidenceList of the app state 0ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > a mutation tool stops at the consent dialog; cancel → error in log, no POST 332ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > approve → POST with role agent, result in log 309ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > invalid JSON arguments are reported in the log 253ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > leaving the page unregisters every tool (no ghost tools) 25ms
+ ✓ src/ex3-webmcp/Ex3Page.test.jsx > Ex3Page (agent bench) > explains when the browser has no navigator.modelContext 4ms
+ Test Files  16 passed (16)
+      Tests  100 passed (100)
+   Duration  3.77s (environment 63%, setup 19%, tests 11%, import 6%, transform 1%, worker 1%)
