@@ -123,10 +123,66 @@ Client: `npm test`, `npm run lint`, `npm run build`. Server: `npm test`. `grep -
 
 ## Exercise 2 (Sprint 3) → `client/src/ex2-realtime/`, `server/src/`
 
-- [ ] E2-01 `useRealtimeRoom` deps `[roomId, dispatch]`, teardown đủ (Ex 2.1)
-- [ ] E2-02 Firebase v10 modular client (Ex 2.1)
-- [ ] E2-03 Model `Message` + Change Stream → Pusher, chốt tên event (Ex 2.2)
-- [ ] E2-04 `verifyFirebaseToken` trả 401 (Ex 2.2)
+Nguồn: slide 13, 14, 17, 26, 27, 32 trong [docs/Context.md](../docs/Context.md).
+
+### Môi trường
+
+- MongoDB: container `msis207-lab04-mongo` đã tạo lại với `--replSet rs0` (cùng volume, dữ liệu Lab 4 giữ nguyên). Change Streams cần replica set. Test server dùng `MongoMemoryReplSet`.
+- Pusher app `msis207-lab05` (cluster `ap1`) và Firebase project (Google sign-in + service account ngoài repo) đã cấu hình trong `.env`; đã gọi thử thành công.
+
+### Contract
+
+**Phòng:** `community-appeal` (Community Appeal Hub) và `hen-ho` (Hen Ho Nhung Khong Yeu). Kênh Pusher `room-<roomId>`, **event duy nhất `new-message`** (slide dùng lẫn `chat-message`, `new-message`, `evidence-updated`; chốt một tên cho cả server lẫn client).
+
+**Model `Message`** (slide 14): `roomId` (enum 2 phòng), `senderUid`, `senderName`, `role` (`human` / `agent`, mặc định `human`), `text` (required, trim, ≤ 500 ký tự), `{ timestamps: true }`.
+
+**API:**
+
+| Method | Path | Auth | Trả về |
+|---|---|---|---|
+| GET | `/api/v2/rooms/:roomId/messages` | không | 200, 50 tin gần nhất theo thứ tự thời gian |
+| POST | `/api/v2/rooms/:roomId/messages` | `Authorization: Bearer <Firebase ID token>` | 201 tin vừa lưu; 401 khi thiếu hoặc sai token (chặn trước khi ghi MongoDB); 400 khi phòng hoặc nội dung sai |
+
+`senderUid` và `senderName` lấy từ token đã xác thực, không lấy từ body.
+
+**Change Stream:** `Message.watch([{ $match: { operationType: 'insert' } }])` → `pusher.trigger('room-<roomId>', 'new-message', { _id: string, roomId, text, senderName, senderUid, role, createdAt })`. Có handler `error`: đóng stream và mở lại sau 1 giây.
+
+**State** (mở rộng reducer Ex 0): thêm `activeRoom` (mặc định `community-appeal`) và `messages: []`. Action `SET_ROOM` (đổi phòng, xoá tin cũ), `SET_MESSAGES` (lịch sử), `APPEND_MESSAGE` (bỏ qua nếu trùng `_id` hoặc khác phòng đang mở).
+
+**`useRealtimeRoom(roomId)`** (slide 26): tạo `Pusher` bằng `VITE_PUSHER_KEY` / `VITE_PUSHER_CLUSTER`, subscribe `room-<roomId>`, bind `new-message` → `dispatch(APPEND_MESSAGE)`; cleanup `channel.unbind_all()`, `pusher.unsubscribe()`, `pusher.disconnect()`; deps **`[roomId, dispatch]`**, không có `messages`.
+
+**Firebase:** client `initializeApp` / `getAuth` / `GoogleAuthProvider` / `signInWithPopup` (v10+ modular). Server `firebase-admin/app` + `firebase-admin/auth` (`getAuth().verifyIdToken`). Code slide 32 `admin.auth()` không chạy với `firebase-admin` 14 (default export không còn `auth`).
+
+### Task
+
+| ID | Việc | File | Xong khi |
+|---|---|---|---|
+| [ ] E2-01 | Model `Message` | `models/Message.js`, `models/Message.test.js` | Test: field bắt buộc, enum phòng và role, giới hạn 500 ký tự |
+| [ ] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` | Test (mock `verifyIdToken`): thiếu header → 401 `Missing token`; token sai → 401 `Unauthorized`; đúng → `req.user` |
+| [ ] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`, test, `app.js` | Test: POST không token → 401 và **không có document nào được ghi**; có token → 201 với `senderUid` từ token; phòng sai → 400; GET trả đúng thứ tự |
+| [ ] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime/pusher.js`, `realtime/changeStream.js`, test, `server.js` | Test (`MongoMemoryReplSet`, mock pusher): insert → `trigger('room-…', 'new-message', { _id: string … })`; stream lỗi → mở stream mới |
+| [ ] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới | `ex0-split-context/appReducer.js`, test | Test: đổi phòng xoá tin; append bỏ qua trùng `_id` và khác phòng |
+| [ ] E2-06 | `firebase.js` modular + hook `useAuthUser`; `useRealtimeRoom` | `ex2-realtime/firebase.js`, `useAuthUser.js`, `useRealtimeRoom.js`, test | Test (mock `pusher-js`): 1 instance cho 1 phòng dù nhận 20 tin; đổi phòng thì teardown đủ 3 bước rồi tạo mới; unmount teardown |
+| [ ] E2-07 | Trang `/ex2`: đăng nhập Google, 2 phòng, danh sách tin `aria-live="polite"`, ô soạn tin | `chatApi.js`, `Ex2Page.jsx`, `Ex2Page.module.css`, test, `../App.jsx` | Test (mock firebase + api): chưa đăng nhập thì khoá ô gửi; gửi kèm Bearer token; tin mới hiện trong vùng `aria-live` |
+| [ ] E2-08 | Bằng chứng: Edge thật nhận tin qua Pusher, **đếm WebSocket qua 10 và 50 tin**, đổi phòng vẫn 1 socket; 401 không token và 201 với ID token thật | `evidence/ex2-*` | File có trong `evidence/` |
+
+Bằng chứng E2-08 không cần đăng nhập bằng tay: tin được ghi thẳng vào MongoDB (Change Stream vẫn phát qua Pusher); token thật lấy bằng `createCustomToken` + REST `signInWithCustomToken` cho một user kiểm thử `lab05-evidence-bot`.
+
+### Commit
+
+1. `docs(ex2): plan exercise 2 tasks and contract`
+2. `feat(ex2-server): message model`: E2-01
+3. `feat(ex2-server): firebase token guard`: E2-02
+4. `feat(ex2-server): room message routes behind token guard`: E2-03
+5. `feat(ex2-server): change stream to pusher with recovery`: E2-04
+6. `feat(ex2): room and message state in app reducer`: E2-05
+7. `feat(ex2): firebase modular auth and leak-free realtime hook`: E2-06
+8. `feat(ex2): realtime chat page`: E2-07
+9. `docs(ex2): realtime evidence`: E2-08
+
+### Kiểm chứng
+
+Client: `npm test`, `npm run lint`, `npm run build`. Server: `npm test`. `grep -rn "messages\]" client/src/ex2-realtime` ra 0 dòng; `grep -rn "firebase.initializeApp\|firebase.auth()" client/src server/src` ra 0 dòng.
 
 ## Exercise 3 (Sprint 3) → `client/src/ex3-webmcp/`
 
