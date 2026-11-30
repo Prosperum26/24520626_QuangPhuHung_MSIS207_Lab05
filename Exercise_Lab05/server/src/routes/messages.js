@@ -25,11 +25,13 @@ messagesRouter.post(
   verifyFirebaseToken,
   checkRoom,
   async (req, res) => {
-    // Người gửi lấy từ token đã xác thực; bỏ qua senderUid/senderName/role trong body.
+    // Người gửi lấy từ token đã xác thực; bỏ qua senderUid/senderName trong body.
+    // role 'agent' (Ex 3.2): tin do tool WebMCP gửi sau khi người dùng đã xác nhận.
     const message = await Message.create({
       roomId: req.params.roomId,
       senderUid: req.user.uid,
       senderName: req.user.name ?? req.user.email ?? 'Ẩn danh',
+      role: req.body?.role,
       text: req.body?.text,
     });
     res.status(201).json(message);

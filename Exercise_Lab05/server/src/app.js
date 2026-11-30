@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { createWriteLimiter } from './middleware/writeLimiter.js';
 import { messagesRouter } from './routes/messages.js';
 import { reelsRouter } from './routes/reels.js';
 
@@ -12,6 +13,11 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });
   });
+
+  // Ex 3.2: chặn spam ở route ghi, đứng trước token guard. Không áp cho GET và PATCH endorse (Ex 1 stress test).
+  const writeLimiter = createWriteLimiter();
+  app.post('/api/v2/rooms/:roomId/messages', writeLimiter);
+  app.patch('/api/v2/reels/:id/telemetry', writeLimiter);
 
   app.use(reelsRouter); // Ex 1.2
   app.use(messagesRouter); // Ex 2.1

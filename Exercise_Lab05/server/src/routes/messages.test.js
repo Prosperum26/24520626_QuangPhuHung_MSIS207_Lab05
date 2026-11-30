@@ -39,7 +39,7 @@ describe('POST /api/v2/rooms/:roomId/messages', () => {
     const res = await request(app)
       .post(url)
       .set('Authorization', 'Bearer good')
-      .send({ text: ' Xin chào ', senderUid: 'hacker', senderName: 'Hacker', role: 'agent' });
+      .send({ text: ' Xin chào ', senderUid: 'hacker', senderName: 'Hacker' });
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       roomId: 'community-appeal',
@@ -49,6 +49,21 @@ describe('POST /api/v2/rooms/:roomId/messages', () => {
       text: 'Xin chào',
     });
     expect(await Message.countDocuments()).toBe(1);
+  });
+
+  it('stores role "agent" when the client marks the message as agent-initiated (Ex 3.2)', async () => {
+    const res = await request(app)
+      .post(url)
+      .set('Authorization', 'Bearer good')
+      .send({ text: 'tin của agent', role: 'agent' });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ role: 'agent', senderUid: 'u1' });
+  });
+
+  it('returns 400 for an unknown role', async () => {
+    const res = await request(app).post(url).set('Authorization', 'Bearer good').send({ text: 'hi', role: 'admin' });
+    expect(res.status).toBe(400);
+    expect(await Message.countDocuments()).toBe(0);
   });
 
   it('returns 400 for an unknown room', async () => {
