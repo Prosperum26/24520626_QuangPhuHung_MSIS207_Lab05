@@ -1,0 +1,1438 @@
+
+● Tiếp E2-02, middleware verifyFirebaseToken. Test giả lập verifyIdToken, nên
+  không cần gọi Firebase thật.
+
+● Write(Exercise_Lab05\server\src\middleware\verifyFirebaseToken.test.js)
+  ⎿  Wrote 41 lines to
+     Exercise_Lab05\server\src\middleware\verifyFirebaseToken.test.js
+       1 import express from 'express';
+       2 import request from 'supertest';
+       3 import { beforeEach, describe, expect, it, vi } from 'vitest';
+       4
+       5 const verifyIdToken = vi.fn();
+       6 vi.mock('../firebaseAdmin.js', () => ({ adminAuth: () => ({ veri
+         fyIdToken }) }));
+       7 const { verifyFirebaseToken } = await import('./verifyFirebaseTo
+         ken.js');
+       8
+     … +33 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Read src\middleware\verifyFirebaseToken.test.js (41 lines)
+  ⎿  Referenced file ..\TASK_DECOMPOSITION.md
+  ⎿  Read src\models\Message.js (20 lines)
+  ⎿  Read src\models\Message.test.js (31 lines)
+  ⎿  Read ..\..\README.md (40 lines)
+
+● Test đang đỏ đúng như mong đợi. Giờ viết firebaseAdmin.js và middleware.
+
+● Write(Exercise_Lab05\server\src\firebaseAdmin.js)
+  ⎿  Wrote 12 lines to Exercise_Lab05\server\src\firebaseAdmin.js
+       1 import { applicationDefault, getApps, initializeApp } from 'fire
+         base-admin/app';
+       2 import { getAuth } from 'firebase-admin/auth';
+       3
+       4 // Ex 2.1: firebase-admin v14 bỏ `admin.auth()` / `admin.credent
+         ial` ở default export
+       5 // (code slide 32), nên dùng entry point modular. Khởi tạo lười
+         để test và seed
+       6 // không cần service account.
+       7 export function adminAuth() {
+     … +5 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\server\src\middleware\verifyFirebaseToken.js)
+  ⎿  Wrote 15 lines to
+     Exercise_Lab05\server\src\middleware\verifyFirebaseToken.js
+       1 import { adminAuth } from '../firebaseAdmin.js';
+       2
+       3 // Ex 2.1 (slide 32): mọi route ghi tin nhắn phải có Firebase ID
+          token hợp lệ.
+       4 export async function verifyFirebaseToken(req, res, next) {
+       5   const header = req.headers.authorization ?? '';
+       6   if (!header.startsWith('Bearer ')) {
+       7     return res.status(401).json({ error: 'Missing token' });
+       8   }
+       9   try {
+     … +6 lines (ctrl+o to expand)
+
+  Ran 4 shell commands · 3 failed (ctrl+o to expand)
+
+● Stop Task
+  ⎿  cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/E
+     xercise_Lab05/server" && cat > /tmp/dbg.test.js 2>/dev/null; cat >
+     src/middleware/dbg.test… · stopped
+
+● Đang sửa test E2-02: middleware chạy đúng, nhưng có một test lỗi do cách giả
+  lập verifyIdToken bị từ chối. Mình đổi sang mockImplementation để thử.
+
+● Update(Exercise_Lab05\server\src\middleware\verifyFirebaseToken.test.js)
+  ⎿  Added 3 lines, removed 1 line
+      25    });
+      26 
+      27    it('returns 401 "Unauthorized" when Firebase rejects the toke
+          n', async () => {
+      28 -    verifyIdToken.mockRejectedValue(new Error('auth/argument-er
+         -ror'));                                                        
+      28 +    verifyIdToken.mockImplementation(async () => {             
+      29 +      throw new Error('auth/argument-error');                  
+      30 +    });                                                        
+      31      const res = await request(app).get('/private').set('Authori
+          zation', 'Bearer bad');
+      32      expect(res.status).toBe(401);
+      33      expect(res.body).toEqual({ error: 'Unauthorized' });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Lỗi vẫn thoát ra ngoài try. Mình in ra status và body thật của response để
+  xem.
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/Exer
+      cise_Lab05/server" && eval "$(fnm env --shell bash)" && sed -i 's|
+      expect(res.status…)
+  ⎿  Updated
+     Exercise_Lab05\server\src\middleware\verifyFirebaseToken.test.js +1
+      30      });
+      31      const res = await request(app).get('/private').set('Authori
+          zation', 'Bearer bad');
+      32      expect(res.status).toBe(401);
+      33 +    console.log('DBG', res.status, JSON.stringify(res.body));  
+      34      expect(res.body).toEqual({ error: 'Unauthorized' });
+      35    });
+      36 
+
+● Middleware đang trả đúng 401, nên lỗi test nằm ở cách vi.fn của Vitest 5 theo
+  dõi promise bị reject; mình chuyển stub sang hàm thường. · summary
+
+● Write(Exercise_Lab05\server\src\middleware\verifyFirebaseToken.test.js)
+  ⎿  Added 16 lines, removed 8 lines
+       2  import request from 'supertest';
+       3  import { beforeEach, describe, expect, it, vi } from 'vitest';
+       4 
+       5 -const verifyIdToken = vi.fn();                                 
+       5 +// Stub thường thay vì vi.fn: Vitest 5 tự đánh lỗi test khi pro
+         +mise do vi.fn                                                  
+       6 +// trả về bị reject, dù middleware đã bắt lỗi đó.              
+       7 +const stub = { calls: [], impl: async () => ({}) };            
+       8 +const verifyIdToken = (token) => {                             
+       9 +  stub.calls.push(token);                                      
+      10 +  return stub.impl(token);                                     
+      11 +};                                                             
+      12  vi.mock('../firebaseAdmin.js', () => ({ adminAuth: () => ({ ver
+          ifyIdToken }) }));
+      13  const { verifyFirebaseToken } = await import('./verifyFirebaseT
+          oken.js');
+      14 
+      15  const app = express();
+      16  app.get('/private', verifyFirebaseToken, (req, res) => res.json
+          ({ uid: req.user.uid }));
+      17 
+      12 -beforeEach(() => verifyIdToken.mockReset());                   
+      18 +beforeEach(() => {                                             
+      19 +  stub.calls = [];                                             
+      20 +});                                                            
+      21 
+      22  describe('verifyFirebaseToken', () => {
+      23    it('returns 401 "Missing token" without a Bearer header', asy
+          nc () => {
+      24      const res = await request(app).get('/private');
+      25      expect(res.status).toBe(401);
+      26      expect(res.body).toEqual({ error: 'Missing token' });
+      19 -    expect(verifyIdToken).not.toHaveBeenCalled();              
+      27 +    expect(stub.calls).toEqual([]);                            
+      28    });
+      29 
+      30    it('returns 401 "Missing token" for a non-Bearer scheme', asy
+          nc () => {
+      31      const res = await request(app).get('/private').set('Authori
+          zation', 'Basic abc');
+      32      expect(res.status).toBe(401);
+      33 +    expect(res.body).toEqual({ error: 'Missing token' });      
+      34    });
+      35 
+      36    it('returns 401 "Unauthorized" when Firebase rejects the toke
+          n', async () => {
+      28 -    verifyIdToken.mockImplementation(async () => {             
+      37 +    stub.impl = async () => {                                  
+      38        throw new Error('auth/argument-error');
+      30 -    });                                                        
+      39 +    };                                                         
+      40      const res = await request(app).get('/private').set('Authori
+          zation', 'Bearer bad');
+      41      expect(res.status).toBe(401);
+      33 -    console.log('DBG', res.status, JSON.stringify(res.body));  
+      42      expect(res.body).toEqual({ error: 'Unauthorized' });
+      43    });
+      44 
+      45    it('puts the decoded token on req.user and continues', async
+          () => {
+      38 -    verifyIdToken.mockResolvedValue({ uid: 'u1', name: 'Hung' }
+         -);                                                             
+      46 +    stub.impl = async () => ({ uid: 'u1', name: 'Hung' });     
+      47      const res = await request(app).get('/private').set('Authori
+          zation', 'Bearer good');
+      40 -    expect(verifyIdToken).toHaveBeenCalledWith('good');        
+      48 +    expect(stub.calls).toEqual(['good']);                      
+      49      expect(res.status).toBe(200);
+      50      expect(res.body).toEqual({ uid: 'u1' });
+      51    });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Server đã pass 23/23 test (server không có cấu hình lint). Giờ tick E2-02 rồi
+  commit.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/Exer
+      cise_Lab05" && sed -i 's/^| \[ \] E2-02 |/| [x] E2-02 |/'
+      TASK_DECOMPOSITION.md && cd .…)
+  ⎿  Updated Exercise_Lab05\TASK_DECOMPOSITION.md +1 -1
+      158  | ID | Việc | File | Xong khi |
+      159  |---|---|---|---|
+      160  | [x] E2-01 | Model `Message` | `models/Message.js`, `models/M
+           essage.test.js` | Test: field bắt buộc, enum phòng và role, gi
+           ới hạn 500 ký tự |
+      161 -| [ ] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `
+          -middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` |
+          - Test (mock `verifyIdToken`): thiếu header → 401 `Missing toke
+          -n`; token sai → 401 `Unauthorized`; đúng → `req.user` |       
+      161 +| [x] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `
+          +middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` |
+          + Test (mock `verifyIdToken`): thiếu header → 401 `Missing toke
+          +n`; token sai → 401 `Unauthorized`; đúng → `req.user` |       
+      162  | [ ] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`,
+           test, `app.js` | Test: POST không token → 401 và **không có do
+           cument nào được ghi**; có token → 201 với `senderUid` từ token
+           ; phòng sai → 400; GET trả đúng thứ tự |
+      163  | [ ] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime
+           /pusher.js`, `realtime/changeStream.js`, test, `server.js` | T
+           est (`MongoMemoryReplSet`, mock pusher): insert → `trigger('ro
+           om-…', 'new-message', { _id: string … })`; stream lỗi → mở str
+           eam mới |
+      164  | [ ] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới
+           | `ex0-split-context/appReducer.js`, test | Test: đổi phòng xo
+           á tin; append bỏ qua trùng `_id` và khác phòng |
+
+● Đã commit E2-02 (1690db7). Tiếp E2-03 là route tin nhắn. Mình xem cấu trúc
+  route và test hiện có để viết theo cùng kiểu.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(Exercise_Lab05\server\src\routes\messages.test.js)
+  ⎿  Wrote 91 lines to Exercise_Lab05\server\src\routes\messages.test.js
+       1 import request from 'supertest';
+       2 import { afterAll, afterEach, beforeAll, describe, expect, it, v
+         i } from 'vitest';
+       3 import { clearMemoryDb, closeMemoryDb, connectMemoryDb } from '.
+         ./test/memoryDb.js';
+       4
+       5 // Token "good" là hợp lệ, mọi token khác bị Firebase từ chối.
+       6 vi.mock('../firebaseAdmin.js', () => ({
+       7   adminAuth: () => ({
+       8     verifyIdToken: async (token) => {
+     … +83 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+● Đã có 7 test đỏ. Giờ viết route và trả 400 cho lỗi validate.
+
+● Write(Exercise_Lab05\server\src\routes\messages.js)
+  ⎿  Wrote 37 lines to Exercise_Lab05\server\src\routes\messages.js
+      1 import { Router } from 'express';
+      2 import { verifyFirebaseToken } from '../middleware/verifyFirebase
+        Token.js';
+      3 import { Message, ROOM_IDS } from '../models/Message.js';
+      4
+      5 // Ex 2.1: đọc tin công khai, ghi tin phải qua verifyFirebaseToke
+        n.
+      6 // Route không gọi Pusher: Change Stream (realtime/changeStream.j
+        s) đẩy tin sau khi ghi.
+      7 export const messagesRouter = Router();
+     … +30 lines (ctrl+o to expand)
+
+● Update(Exercise_Lab05\server\src\app.js)
+  ⎿  Added 1 line
+      13    });
+      14 
+      15    app.use(reelsRouter); // Ex 1.2
+      16 +  app.use(messagesRouter); // Ex 2.1                           
+      17 
+      18    app.use((req, res) => {
+      19      res.status(404).json({ error: 'Not found' });
+
+● Update(Exercise_Lab05\server\src\app.js)
+  ⎿  Added 1 line
+      1  import express from 'express';
+      2  import cors from 'cors';
+      3 +import { messagesRouter } from './routes/messages.js';          
+      4  import { reelsRouter } from './routes/reels.js';
+      5 
+      6  // Tạo app không kết nối DB để test bằng supertest. Route thật m
+         ount ở đây khi làm task.
+
+● Update(Exercise_Lab05\server\src\app.js)
+  ⎿  Added 1 line
+      24    // eslint-disable-next-line no-unused-vars
+      25    app.use((err, req, res, next) => {
+      26      if (err.type === 'entity.parse.failed') return res.status(4
+          00).json({ error: 'Invalid JSON' });
+      27 +    if (err.name === 'ValidationError') return res.status(400).
+         +json({ error: err.message });                                  
+      28      console.error(err);
+      29      res.status(500).json({ error: 'Internal server error' });
+      30    });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05" &&
+      sed -i 's/^| \[ \] E2-03 |/| [x] E2-03 |/'
+      Exercise_Lab05/TASK_DECOMPOSITION.md && git…)
+  ⎿  Updated Exercise_Lab05\TASK_DECOMPOSITION.md +1 -1
+      159  |---|---|---|---|
+      160  | [x] E2-01 | Model `Message` | `models/Message.js`, `models/M
+           essage.test.js` | Test: field bắt buộc, enum phòng và role, gi
+           ới hạn 500 ký tự |
+      161  | [x] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `
+           middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` |
+            Test (mock `verifyIdToken`): thiếu header → 401 `Missing toke
+           n`; token sai → 401 `Unauthorized`; đúng → `req.user` |
+      162 -| [ ] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`, 
+          -test, `app.js` | Test: POST không token → 401 và **không có do
+          -cument nào được ghi**; có token → 201 với `senderUid` từ token
+          -; phòng sai → 400; GET trả đúng thứ tự |                      
+      162 +| [x] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`, 
+          +test, `app.js` | Test: POST không token → 401 và **không có do
+          +cument nào được ghi**; có token → 201 với `senderUid` từ token
+          +; phòng sai → 400; GET trả đúng thứ tự |                      
+      163  | [ ] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime
+           /pusher.js`, `realtime/changeStream.js`, test, `server.js` | T
+           est (`MongoMemoryReplSet`, mock pusher): insert → `trigger('ro
+           om-…', 'new-message', { _id: string … })`; stream lỗi → mở str
+           eam mới |
+      164  | [ ] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới
+           | `ex0-split-context/appReducer.js`, test | Test: đổi phòng xo
+           á tin; append bỏ qua trùng `_id` và khác phòng |
+      165  | [ ] E2-06 | `firebase.js` modular + hook `useAuthUser`; `use
+           RealtimeRoom` | `ex2-realtime/firebase.js`, `useAuthUser.js`,
+           `useRealtimeRoom.js`, test | Test (mock `pusher-js`): 1 instan
+           ce cho 1 phòng dù nhận 20 tin; đổi phòng thì teardown đủ 3 bướ
+           c rồi tạo mới; unmount teardown |
+
+● E2-03 đã commit (6f0de70). Tiếp E2-04: Change Stream đẩy tin sang Pusher và tự
+  mở lại stream khi lỗi. Test dùng MongoMemoryReplSet.
+
+● Update(Exercise_Lab05\server\src\test\memoryDb.js)
+  ⎿  Added 7 lines, removed 1 line
+      1  import mongoose from 'mongoose';
+      2 -import { MongoMemoryServer } from 'mongodb-memory-server';      
+      2 +import { MongoMemoryReplSet, MongoMemoryServer } from 'mongodb-m
+        +emory-server';                                                  
+      3 
+      4  // MongoDB trong bộ nhớ cho test: không đụng container thật, mỗi
+          file test một instance.
+      5  let server;
+     ...
+       9    await mongoose.connect(server.getUri());
+      10  }
+      11 
+      12 +// Change Streams chỉ chạy trên replica set (Ex 2.2).          
+      13 +export async function connectMemoryReplSet() {                 
+      14 +  server = await MongoMemoryReplSet.create({ replSet: { count: 
+         +1, storageEngine: 'wiredTiger' } });                           
+      15 +  await mongoose.connect(server.getUri());                     
+      16 +}                                                              
+      17 +                                                               
+      18  export async function clearMemoryDb() {
+      19    const { collections } = mongoose.connection;
+      20    await Promise.all(Object.values(collections).map((c) => c.del
+          eteMany({})));
+
+● Write(Exercise_Lab05\server\src\realtime\changeStream.test.js)
+  ⎿  Wrote 94 lines to
+     Exercise_Lab05\server\src\realtime\changeStream.test.js
+      1 import { afterAll, afterEach, beforeAll, describe, expect, it, vi
+         } from 'vitest';
+      2 import { Message } from '../models/Message.js';
+      3 import { closeMemoryDb, connectMemoryReplSet } from '../test/memo
+        ryDb.js';
+      4 import { watchMessages } from './changeStream.js';
+      5
+      6 const base = { roomId: 'hen-ho', senderUid: 'u1', senderName: 'Hu
+        ng', text: 'Xin chào' };
+      7 const silent = { error: () => {} };
+     … +87 lines (ctrl+o to expand)
+
+● Test cuối lại cho vi.fn trả promise bị reject, sẽ dính đúng lỗi Vitest 5 vừa
+  gặp. Mình đổi sang stub thường.
+
+● Update(Exercise_Lab05\server\src\realtime\changeStream.test.js)
+  ⎿  Added 7 lines, removed 7 lines
+      76    });
+      77 
+      78    it('a failing Pusher call is logged and does not stop the str
+          eam', async () => {
+      79 +    // Stub thường, không dùng vi.fn: Vitest 5 đánh lỗi test kh
+         +i promise của vi.fn bị reject.                                 
+      80      const errors = [];
+      80 -    const trigger = vi                                         
+      81 -      .fn()                                                    
+      82 -      .mockImplementationOnce(() => Promise.resolve().then(() =
+         -> {                                                            
+      83 -        throw new Error('pusher 500');                         
+      84 -      }))                                                      
+      85 -      .mockImplementation(async () => {});                     
+      81 +    const sent = [];                                           
+      82 +    const trigger = async (channel, event, payload) => {       
+      83 +      sent.push(payload.text);                                 
+      84 +      if (sent.length === 1) throw new Error('pusher 500');    
+      85 +    };                                                         
+      86      watcher = watchMessages({ trigger, log: { error: (...a) =>
+          errors.push(a) } });
+      87      await settle();
+      88 
+      89      await Message.create({ ...base, text: 'một' });
+      90      await Message.create({ ...base, text: 'hai' });
+      91 -    await vi.waitFor(() => expect(trigger).toHaveBeenCalledTime
+         -s(2), { timeout: 5000 });                                      
+      91 +    await vi.waitFor(() => expect(sent).toEqual(['một', 'hai'])
+         +, { timeout: 5000 });                                          
+      92      await vi.waitFor(() => expect(errors).toHaveLength(1));
+      93    });
+      94  });
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Write(Exercise_Lab05\server\src\realtime\changeStream.js)
+  ⎿  Wrote 48 lines to Exercise_Lab05\server\src\realtime\changeStream.js
+       1 import { Message } from '../models/Message.js';
+       2
+       3 // Ex 2.2 (slide 22): MongoDB Change Stream là nguồn sự thật cho
+          realtime.
+       4 // Mọi insert vào `messages`, kể cả ghi thẳng vào DB, đều được đ
+         ẩy sang Pusher.
+       5 // Stream lỗi (mạng, failover) thì đóng stream cũ và mở lại sau
+         `retryMs`.
+       6 export function toPayload(doc) {
+       7   return {
+     … +41 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\server\src\realtime\pusher.js)
+  ⎿  Wrote 15 lines to Exercise_Lab05\server\src\realtime\pusher.js
+       1 import Pusher from 'pusher';
+       2
+       3 // Ex 2.2: client Pusher phía server, tạo lười để test và seed k
+         hông cần key.
+       4 let pusher;
+       5
+       6 export function getPusher() {
+       7   pusher ??= new Pusher({
+       8     appId: process.env.PUSHER_APP_ID,
+       9     key: process.env.PUSHER_KEY,
+     … +6 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 4/4 pass. Giờ nối vào server.js.
+
+● Update(Exercise_Lab05\server\src\server.js)
+  ⎿  Added 9 lines
+       8  }
+       9 
+      10  await mongoose.connect(MONGODB_URI);
+      11 +                                                               
+      12 +// Ex 2.2: Change Stream → Pusher. Cần MongoDB replica set (rs0
+         +) và key Pusher trong .env.                                    
+      13 +if (process.env.PUSHER_APP_ID) {                               
+      14 +  watchMessages({ trigger: (channel, event, data) => getPusher(
+         +).trigger(channel, event, data) });                            
+      15 +  console.log('Change stream → Pusher: on');                   
+      16 +} else {                                                       
+      17 +  console.warn('Thiếu PUSHER_APP_ID: chat /ex2 sẽ không có real
+         +time.');                                                       
+      18 +}                                                              
+      19 +                                                               
+      20  createApp().listen(PORT, () => {
+      21    console.log(`API on http://localhost:${PORT}`);
+      22  });
+
+● Update(Exercise_Lab05\server\src\server.js)
+  ⎿  Added 2 lines
+      1  import mongoose from 'mongoose';
+      2  import { createApp } from './app.js';
+      3 +import { watchMessages } from './realtime/changeStream.js';     
+      4 +import { getPusher } from './realtime/pusher.js';               
+      5 
+      6  const { MONGODB_URI, PORT = 3001 } = process.env;
+      7  if (!MONGODB_URI) {
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Server thật đã lên: GET trả 200, POST không token trả 401, change stream đã
+  bật. Commit E2-04.
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05" &&
+      sed -i 's/^| \[ \] E2-04 |/| [x] E2-04 |/'
+      Exercise_Lab05/TASK_DECOMPOSITION.md && git…)
+  ⎿  Updated Exercise_Lab05\TASK_DECOMPOSITION.md +1 -1
+      160  | [x] E2-01 | Model `Message` | `models/Message.js`, `models/M
+           essage.test.js` | Test: field bắt buộc, enum phòng và role, gi
+           ới hạn 500 ký tự |
+      161  | [x] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `
+           middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` |
+            Test (mock `verifyIdToken`): thiếu header → 401 `Missing toke
+           n`; token sai → 401 `Unauthorized`; đúng → `req.user` |
+      162  | [x] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`,
+           test, `app.js` | Test: POST không token → 401 và **không có do
+           cument nào được ghi**; có token → 201 với `senderUid` từ token
+           ; phòng sai → 400; GET trả đúng thứ tự |
+      163 -| [ ] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime
+          -/pusher.js`, `realtime/changeStream.js`, test, `server.js` | T
+          -est (`MongoMemoryReplSet`, mock pusher): insert → `trigger('ro
+          -om-…', 'new-message', { _id: string … })`; stream lỗi → mở str
+          -eam mới |                                                     
+      163 +| [x] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime
+          +/pusher.js`, `realtime/changeStream.js`, test, `server.js` | T
+          +est (`MongoMemoryReplSet`, mock pusher): insert → `trigger('ro
+          +om-…', 'new-message', { _id: string … })`; stream lỗi → mở str
+          +eam mới |                                                     
+      164  | [ ] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới
+           | `ex0-split-context/appReducer.js`, test | Test: đổi phòng xo
+           á tin; append bỏ qua trùng `_id` và khác phòng |
+      165  | [ ] E2-06 | `firebase.js` modular + hook `useAuthUser`; `use
+           RealtimeRoom` | `ex2-realtime/firebase.js`, `useAuthUser.js`,
+           `useRealtimeRoom.js`, test | Test (mock `pusher-js`): 1 instan
+           ce cho 1 phòng dù nhận 20 tin; đổi phòng thì teardown đủ 3 bướ
+           c rồi tạo mới; unmount teardown |
+      166  | [ ] E2-07 | Trang `/ex2`: đăng nhập Google, 2 phòng, danh sá
+           ch tin `aria-live="polite"`, ô soạn tin | `chatApi.js`, `Ex2Pa
+           ge.jsx`, `Ex2Page.module.css`, test, `../App.jsx` | Test (mock
+            firebase + api): chưa đăng nhập thì khoá ô gửi; gửi kèm Beare
+           r token; tin mới hiện trong vùng `aria-live` |
+
+● E2-04 đã commit (70bfdd0). Tiếp E2-05: thêm state phòng và tin nhắn vào
+  reducer. Viết test trước.
+
+● Update(Exercise_Lab05\client\src\ex0-split-context\appReducer.test.js)
+  ⎿  Added 49 lines
+      40      expect(Array.isArray(initialState.evidenceList)).toBe(true)
+          ;
+      41    });
+      42  });
+      43 +                                                               
+      44 +// Ex 2: phòng chat và tin nhắn dùng chung reducer với Ex 0.   
+      45 +describe('appReducer: chat (Ex 2)', () => {                    
+      46 +  const msg = (id, roomId = 'community-appeal') => ({ _id: id, 
+         +roomId, text: id });                                           
+      47 +                                                               
+      48 +  it('starts in community-appeal with no messages', () => {    
+      49 +    expect(initialState).toMatchObject({ activeRoom: 'community
+         +-appeal', messages: [] });                                     
+      50 +  });                                                          
+      51 +                                                               
+      52 +  it('SET_ROOM switches room and clears the old messages', () =
+         +> {                                                            
+      53 +    const state = { ...initialState, messages: [msg('a')] };   
+      54 +    const next = appReducer(state, { type: 'SET_ROOM', payload:
+         + 'hen-ho' });                                                  
+      55 +    expect(next.activeRoom).toBe('hen-ho');                    
+      56 +    expect(next.messages).toEqual([]);                         
+      57 +  });                                                          
+      58 +                                                               
+      59 +  it('SET_ROOM to the same room keeps state unchanged', () => {
+      60 +    const state = { ...initialState, messages: [msg('a')] };   
+      61 +    expect(appReducer(state, { type: 'SET_ROOM', payload: 'comm
+         +unity-appeal' })).toBe(state);                                 
+      62 +  });                                                          
+      63 +                                                               
+      64 +  it('SET_MESSAGES replaces the list', () => {                 
+      65 +    const next = appReducer(initialState, { type: 'SET_MESSAGES
+         +', payload: [msg('a'), msg('b')] });                           
+      66 +    expect(next.messages.map((m) => m._id)).toEqual(['a', 'b'])
+         +;                                                              
+      67 +  });                                                          
+      68 +                                                               
+      69 +  it('APPEND_MESSAGE adds to the end', () => {                 
+      70 +    const state = { ...initialState, messages: [msg('a')] };   
+      71 +    const next = appReducer(state, { type: 'APPEND_MESSAGE', pa
+         +yload: msg('b') });                                            
+      72 +    expect(next.messages.map((m) => m._id)).toEqual(['a', 'b'])
+         +;                                                              
+      73 +  });                                                          
+      74 +                                                               
+      75 +  it('APPEND_MESSAGE ignores a duplicate _id (POST response and
+         + Pusher event)', () => {                                       
+      76 +    const state = { ...initialState, messages: [msg('a')] };   
+      77 +    expect(appReducer(state, { type: 'APPEND_MESSAGE', payload:
+         + msg('a') })).toBe(state);                                     
+      78 +  });                                                          
+      79 +                                                               
+      80 +  it('APPEND_MESSAGE ignores a message from another room', () =
+         +> {                                                            
+      81 +    expect(appReducer(initialState, { type: 'APPEND_MESSAGE', p
+         +ayload: msg('x', 'hen-ho') })).toBe(initialState);             
+      82 +  });                                                          
+      83 +                                                               
+      84 +  it('chat actions do not mutate the previous state', () => {  
+      85 +    const before = Object.freeze({ ...initialState, messages: O
+         +bject.freeze([msg('a')]) });                                   
+      86 +    appReducer(before, { type: 'APPEND_MESSAGE', payload: msg('
+         +b') });                                                        
+      87 +    appReducer(before, { type: 'SET_MESSAGES', payload: [] }); 
+      88 +    appReducer(before, { type: 'SET_ROOM', payload: 'hen-ho' })
+         +;                                                              
+      89 +    expect(before.messages).toHaveLength(1);                   
+      90 +  });                                                          
+      91 +});                                                            
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/Exer
+      cise_Lab05/client" && cat > src/ex0-split-context/appReducer.js <<'EOF'
+      import evidence…)  ⎿  Updated Exercise_Lab05\client\src\ex0-split-context\appReducer.js +20
+     -2
+       2 
+       3  /**
+       4   * @typedef {{ _id: string, title: string, tag: 'Himass' | 'Tan
+          Vuu', fps: number, verticalRecoilDeg: number }} Clip
+       5 - * @typedef {{ theme: 'dark' | 'light', evidenceList: Clip[], f
+         -ilterTag: string | null, currentPage: number, pageSize: number 
+         -}} AppState                                                    
+       6 - * @typedef {{ type: 'TOGGLE_THEME' } | { type: 'SET_FILTER', p
+         -ayload: string | null } | { type: 'SET_PAGE', payload: number }
+         -} AppAction                                                    
+       5 + * @typedef {{ _id: string, roomId: string, senderUid: string, 
+         +senderName: string, role: 'human' | 'agent', text: string, crea
+         +tedAt: string }} ChatMessage                                   
+       6 + * @typedef {{ theme: 'dark' | 'light', evidenceList: Clip[], f
+         +ilterTag: string | null, currentPage: number, pageSize: number,
+       7 + *   activeRoom: string, messages: ChatMessage[] }} AppState   
+       8 + * @typedef {{ type: 'TOGGLE_THEME' } | { type: 'SET_FILTER', p
+         +ayload: string | null } | { type: 'SET_PAGE', payload: number }
+       9 + *   | { type: 'SET_ROOM', payload: string } | { type: 'SET_MES
+         +SAGES', payload: ChatMessage[] } | { type: 'APPEND_MESSAGE', pa
+         +yload: ChatMessage }} AppAction                                
+      10   */
+      11 
+      12  /** @type {AppState} */
+     ...
+      16    filterTag: null,
+      17    currentPage: 1,
+      18    pageSize: 6,
+      19 +  // Ex 2: chat realtime                                       
+      20 +  activeRoom: 'community-appeal',                              
+      21 +  messages: [],                                                
+      22  };
+      23 
+      24  /**
+     ...
+      36        return { ...state, filterTag: action.payload, currentPage
+          : 1 };
+      37      case 'SET_PAGE':
+      38        return { ...state, currentPage: action.payload };
+      39 +    // Ex 2                                                    
+      40 +    case 'SET_ROOM':                                           
+      41 +      if (action.payload === state.activeRoom) return state;   
+      42 +      return { ...state, activeRoom: action.payload, messages: 
+         +[] };                                                          
+      43 +    case 'SET_MESSAGES':                                       
+      44 +      return { ...state, messages: action.payload };           
+      45 +    case 'APPEND_MESSAGE': {                                   
+      46 +      const msg = action.payload;                              
+      47 +      // Cùng một tin có thể về hai lần (phản hồi POST và event
+         + Pusher) hoặc về trễ từ phòng cũ.                              
+      48 +      if (msg.roomId !== state.activeRoom || state.messages.som
+         +e((m) => m._id === msg._id)) return state;                     
+      49 +      return { ...state, messages: [...state.messages, msg] }; 
+      50 +    }                                                          
+      51      default:
+      52        throw new Error(`Unknown action: ${action.type}`);
+      53    }
+  ⎿  (timeout 3m)
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05" &&
+      sed -i 's/^| \[ \] E2-05 |/| [x] E2-05 |/'
+      Exercise_Lab05/TASK_DECOMPOSITION.md && git…)
+  ⎿  Updated Exercise_Lab05\TASK_DECOMPOSITION.md +1 -1
+      161  | [x] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `
+           middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` |
+            Test (mock `verifyIdToken`): thiếu header → 401 `Missing toke
+           n`; token sai → 401 `Unauthorized`; đúng → `req.user` |
+      162  | [x] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`,
+           test, `app.js` | Test: POST không token → 401 và **không có do
+           cument nào được ghi**; có token → 201 với `senderUid` từ token
+           ; phòng sai → 400; GET trả đúng thứ tự |
+      163  | [x] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime
+           /pusher.js`, `realtime/changeStream.js`, test, `server.js` | T
+           est (`MongoMemoryReplSet`, mock pusher): insert → `trigger('ro
+           om-…', 'new-message', { _id: string … })`; stream lỗi → mở str
+           eam mới |
+      164 -| [ ] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới 
+          -| `ex0-split-context/appReducer.js`, test | Test: đổi phòng xo
+          -á tin; append bỏ qua trùng `_id` và khác phòng |              
+      164 +| [x] E2-05 | Reducer: `activeRoom`, `messages`, 3 action mới 
+          +| `ex0-split-context/appReducer.js`, test | Test: đổi phòng xo
+          +á tin; append bỏ qua trùng `_id` và khác phòng |              
+      165  | [ ] E2-06 | `firebase.js` modular + hook `useAuthUser`; `use
+           RealtimeRoom` | `ex2-realtime/firebase.js`, `useAuthUser.js`,
+           `useRealtimeRoom.js`, test | Test (mock `pusher-js`): 1 instan
+           ce cho 1 phòng dù nhận 20 tin; đổi phòng thì teardown đủ 3 bướ
+           c rồi tạo mới; unmount teardown |
+      166  | [ ] E2-07 | Trang `/ex2`: đăng nhập Google, 2 phòng, danh sá
+           ch tin `aria-live="polite"`, ô soạn tin | `chatApi.js`, `Ex2Pa
+           ge.jsx`, `Ex2Page.module.css`, test, `../App.jsx` | Test (mock
+            firebase + api): chưa đăng nhập thì khoá ô gửi; gửi kèm Beare
+           r token; tin mới hiện trong vùng `aria-live` |
+      167  | [ ] E2-08 | Bằng chứng: Edge thật nhận tin qua Pusher, **đếm
+            WebSocket qua 10 và 50 tin**, đổi phòng vẫn 1 socket; 401 khô
+           ng token và 201 với ID token thật | `evidence/ex2-*` | File có
+            trong `evidence/` |
+
+● E2-05 đã commit (3116cb0). Tiếp theo, tôi sẽ làm E2-06: chuyển firebase.js
+  sang modular, rồi viết test cho hook trước, mock pusher-js để ghi lại thứ tự
+  teardown. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.test.jsx)
+  ⎿  Wrote 88 lines to
+     Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.test.jsx
+       1 import { act, renderHook } from '@testing-library/react';
+       2 import { beforeEach, describe, expect, it, vi } from 'vitest';
+       3 import { AppProvider, useAppState } from '../ex0-split-context/A
+         ppProvider.jsx';
+       4 import { useRealtimeRoom } from './useRealtimeRoom.js';
+       5
+       6 // Pusher giả: ghi lại mọi bước để kiểm thứ tự teardown và số so
+         cket đã mở.
+       7 const fake = vi.hoisted(() => ({ log: [], instances: [] }));
+       8 vi.mock('pusher-js', () => ({
+     … +80 lines (ctrl+o to expand)
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.js)
+  ⎿  Wrote 37 lines to
+     Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.js
+       1 import Pusher from 'pusher-js';
+       2 import { useEffect, useState } from 'react';
+       3 import { useAppDispatch } from '../ex0-split-context/AppProvider
+         .jsx';
+       4
+       5 /**
+       6  * Ex 2.1 (slide 21): một socket cho một phòng, không leak.
+       7  * - deps chỉ [roomId, dispatch]: tin mới về không mở socket mới
+          (dispatch ổn định).
+       8  * - cleanup đủ 3 bước theo slide: unbind_all → unsubscribe → di
+     … +30 lines (~1 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 5/5 pass. Tiếp là firebase.js (SDK modular) và useAuthUser.
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\firebase.js)
+  ⎿  Wrote 17 lines to Exercise_Lab05\client\src\ex2-realtime\firebase.js
+       1 import { initializeApp } from 'firebase/app';
+       2 import { GoogleAuthProvider, getAuth, signInWithPopup, signOut }
+          from 'firebase/auth';
+       3
+       4 // Ex 2.1: Firebase SDK modular (v9+), chỉ import hàm cần dùng đ
+         ể tree-shake.
+       5 // Các giá trị VITE_FIREBASE_* là cấu hình công khai của web app
+         , không phải secret;
+       6 // quyền ghi tin được server kiểm bằng ID token (verifyFirebaseT
+         oken).
+     … +11 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\useAuthUser.test.jsx)
+  ⎿  Wrote 30 lines to
+     Exercise_Lab05\client\src\ex2-realtime\useAuthUser.test.jsx
+       1 import { act, renderHook } from '@testing-library/react';
+       2 import { describe, expect, it, vi } from 'vitest';
+       3 import { useAuthUser } from './useAuthUser.js';
+       4
+       5 const fake = vi.hoisted(() => ({ listener: null, unsubscribe: nu
+         ll }));
+       6 vi.mock('./firebase.js', () => ({ auth: { name: 'fake-auth' } })
+         );
+       7 vi.mock('firebase/auth', () => ({
+       8   onAuthStateChanged: (auth, fn) => {
+     … +22 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\useAuthUser.js)
+  ⎿  Wrote 14 lines to
+     Exercise_Lab05\client\src\ex2-realtime\useAuthUser.js
+       1 import { onAuthStateChanged } from 'firebase/auth';
+       2 import { useEffect, useState } from 'react';
+       3 import { auth } from './firebase.js';
+       4
+       5 /**
+       6  * Ex 2.1: người dùng Firebase hiện tại.
+       7  * undefined = đang kiểm phiên đăng nhập, null = chưa đăng nhập.
+       8  * onAuthStateChanged trả về hàm huỷ, dùng luôn làm cleanup.
+       9  */
+      10 export function useAuthUser() {
+     … +4 lines (ctrl+o to expand)
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Lint báo setState gọi đồng bộ trong effect. Dòng đó bỏ được, vì socket mới tự
+  phát state_change sang connecting.
+
+● Update(Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.js)
+  ⎿  Removed 1 line
+      16    const [status, setStatus] = useState('connecting');
+      17 
+      18    useEffect(() => {
+      19 -    setStatus('connecting');                                   
+      19      const channelName = `room-${roomId}`;
+      20      const pusher = new Pusher(import.meta.env.VITE_PUSHER_KEY,
+          {
+      21        cluster: import.meta.env.VITE_PUSHER_CLUSTER,
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● E2-06 đã commit (42f4dfa). Tiếp E2-07 là trang /ex2. Mình xem token CSS hiện
+  có để giao diện chat vẫn đồng bộ với app.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Viết test cho trang trước.
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\Ex2Page.test.jsx)
+  ⎿  Wrote 111 lines to
+     Exercise_Lab05\client\src\ex2-realtime\Ex2Page.test.jsx
+       1 import { act, render, screen, within } from '@testing-library/re
+         act';
+       2 import userEvent from '@testing-library/user-event';
+       3 import { afterEach, beforeEach, describe, expect, it, vi } from
+         'vitest';
+       4 import { AppProvider } from '../ex0-split-context/AppProvider.js
+         x';
+       5 import Ex2Page from './Ex2Page.jsx';
+       6
+       7 const fake = vi.hoisted(() => ({ user: null, onMessage: null, ro
+     … +105 lines (~4 KB) (ctrl+o to expand)
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\chatApi.js)
+  ⎿  Wrote 21 lines to Exercise_Lab05\client\src\ex2-realtime\chatApi.js
+       1 // Gọi API Ex 2.1. Ghi tin phải kèm Firebase ID token; server lấ
+         y người gửi từ token.
+       2 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhos
+         t:3001';
+       3
+       4 async function readJson(res) {
+       5   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+       6   return res.json();
+       7 }
+       8
+     … +13 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\Ex2Page.jsx)
+  ⎿  Wrote 167 lines to Exercise_Lab05\client\src\ex2-realtime\Ex2Page.jsx
+       1 import { LogIn, LogOut, Send } from 'lucide-react';
+       2 import { useEffect, useRef, useState } from 'react';
+       3 import { useAppDispatch, useAppState } from '../ex0-split-contex
+         t/AppProvider.jsx';
+       4 import { fetchMessages, postMessage } from './chatApi.js';
+       5 import { signInWithGoogle, signOutUser } from './firebase.js';
+       6 import styles from './Ex2Page.module.css';
+       7 import { useAuthUser } from './useAuthUser.js';
+       8 import { useRealtimeRoom } from './useRealtimeRoom.js';
+       9
+     … +158 lines (ctrl+o to expand)
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\Ex2Page.module.css)
+  ⎿  Wrote 257 lines to
+     Exercise_Lab05\client\src\ex2-realtime\Ex2Page.module.css
+      1 /* Ex 2: bố cục hai cột (danh sách phòng | khung chat), xếp chồng
+         trên màn hình hẹp. */
+      2 .page {
+      3   display: grid;
+      4   grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+      5   gap: clamp(1rem, 3vw, 2.5rem);
+      6   max-width: 76rem;
+      7   margin: 0 auto;
+      8   padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+      9 }
+     … +248 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 6/6 pass. Giờ gắn route /ex2 vào App.jsx rồi chạy toàn bộ test, lint và build.
+
+● Update(Exercise_Lab05\client\src\App.jsx)
+  ⎿  Added 1 line, removed 1 line
+       9  const EXERCISES = [
+      10    { path: '/ex0', label: 'Exercise 0', element: <Ex0Page /> },
+      11    { path: '/ex1', label: 'Exercise 1', element: <Ex1Page /> },
+      12 -  { path: '/ex2', label: 'Exercise 2', element: <p>Exercise 2: 
+         -chưa làm.</p> },                                               
+      12 +  { path: '/ex2', label: 'Exercise 2', element: <Ex2Page /> }, 
+      13    { path: '/ex3', label: 'Exercise 3', element: <p>Exercise 3:
+          chưa làm.</p> },
+      14  ];
+      15 
+
+● Update(Exercise_Lab05\client\src\App.jsx)  ⎿  Added 1 line
+      2  import { AppProvider } from './ex0-split-context/AppProvider.jsx
+         ';
+      3  import Ex0Page from './ex0-split-context/Ex0Page.jsx';
+      4  import Ex1Page from './ex1-reels/Ex1Page.jsx';
+      5 +import Ex2Page from './ex2-realtime/Ex2Page.jsx';               
+      6 
+      7  // Mỗi exercise một folder trong src/: ex0-split-context, ex1-re
+         els, ex2-realtime, ex3-webmcp.
+      8  // Bảng exercise → folder → sprint ở Exercise_Lab05/README.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Tất cả 59 test đều pass, lint sạch, build OK. Mình sẽ thử chạy với key rỗng để
+  xem getAuth có làm sập app lúc import khi thiếu .env không. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Thiếu key khiến getAuth ném lỗi auth/invalid-api-key ngay khi import, làm sập
+  /ex0 và /ex1. Tôi sẽ chỉ khởi tạo Firebase khi có cấu hình, còn không thì /ex2
+  sẽ báo thiếu cấu hình. · summary
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\firebase.js)
+  ⎿  Added 10 lines, removed 4 lines
+       4  // Ex 2.1: Firebase SDK modular (v9+), chỉ import hàm cần dùng 
+          để tree-shake.
+       5  // Các giá trị VITE_FIREBASE_* là cấu hình công khai của web ap
+          p, không phải secret;
+       6  // quyền ghi tin được server kiểm bằng ID token (verifyFirebase
+          Token).
+       7 -const app = initializeApp({                                    
+       7 +const config = {                                               
+       8    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+       9    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+      10    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+      11    appId: import.meta.env.VITE_FIREBASE_APP_ID,
+      12 -});                                                            
+      12 +};                                                             
+      13 
+      14 -export const auth = getAuth(app);                              
+      14 +// Thiếu .env thì getAuth ném auth/invalid-api-key ngay lúc imp
+         +ort và làm sập cả app                                          
+      15 +// (kể cả /ex0, /ex1). Khi đó để auth = null, trang /ex2 tự báo
+         + thiếu cấu hình.                                               
+      16 +export const auth = config.apiKey ? getAuth(initializeApp(confi
+         +g)) : null;                                                    
+      17 
+      16 -export const signInWithGoogle = () => signInWithPopup(auth, new
+         - GoogleAuthProvider());                                        
+      18 +export function signInWithGoogle() {                           
+      19 +  if (!auth) return Promise.reject(new Error('Thiếu VITE_FIREBA
+         +SE_* trong .env'));                                            
+      20 +  return signInWithPopup(auth, new GoogleAuthProvider());      
+      21 +}                                                              
+      22 +                                                               
+      23  export const signOutUser = () => signOut(auth);
+
+● Write(Exercise_Lab05\client\src\ex2-realtime\useAuthUser.js)
+  ⎿  Added 3 lines, removed 3 lines
+       4 
+       5  /**
+       6   * Ex 2.1: người dùng Firebase hiện tại.
+       7 - * undefined = đang kiểm phiên đăng nhập, null = chưa đăng nhập
+         -.                                                              
+       7 + * undefined = đang kiểm phiên đăng nhập, null = chưa đăng nhập
+         + (hoặc thiếu cấu hình Firebase).                               
+       8   * onAuthStateChanged trả về hàm huỷ, dùng luôn làm cleanup.
+       9   */
+      10  export function useAuthUser() {
+      11 -  const [user, setUser] = useState(undefined);                 
+      12 -  useEffect(() => onAuthStateChanged(auth, setUser), []);      
+      11 +  const [user, setUser] = useState(auth ? undefined : null);   
+      12 +  useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : u
+         +ndefined), []);                                                
+      13    return user;
+      14  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Không có key Firebase, cả 59 test vẫn pass. Pusher cũng có chỗ tương tự: new
+  Pusher(undefined) sẽ ném lỗi và làm sập /ex2. Mình chặn luôn chỗ đó.
+
+● Update(Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.js)
+  ⎿  Added 3 lines, removed 2 lines
+      13   */
+      14  export function useRealtimeRoom(roomId) {
+      15    const dispatch = useAppDispatch();
+      16 -  const [status, setStatus] = useState('connecting');          
+      16 +  const [status, setStatus] = useState(PUSHER_KEY ? 'connecting
+         +' : 'disabled');                                               
+      17 
+      18    useEffect(() => {
+      19 +    if (!PUSHER_KEY) return undefined; // thiếu .env: trang vẫn
+         + chạy, chỉ không có realtime                                   
+      20      const channelName = `room-${roomId}`;
+      20 -    const pusher = new Pusher(import.meta.env.VITE_PUSHER_KEY, 
+         -{                                                              
+      21 +    const pusher = new Pusher(PUSHER_KEY, {                    
+      22        cluster: import.meta.env.VITE_PUSHER_CLUSTER,
+      23      });
+      24      pusher.connection.bind('state_change', ({ current }) => set
+          Status(current));
+
+● Update(Exercise_Lab05\client\src\ex2-realtime\useRealtimeRoom.js)
+  ⎿  Added 2 lines
+      2  import { useEffect, useState } from 'react';
+      3  import { useAppDispatch } from '../ex0-split-context/AppProvider
+         .jsx';
+      4 
+      5 +const PUSHER_KEY = import.meta.env.VITE_PUSHER_KEY;             
+      6 +                                                                
+      7  /**
+      8   * Ex 2.1 (slide 21): một socket cho một phòng, không leak.
+      9   * - deps chỉ [roomId, dispatch]: tin mới về không mở socket mới
+          (dispatch ổn định).
+
+● Update(Exercise_Lab05\client\src\ex2-realtime\Ex2Page.jsx)
+  ⎿  Added 1 line
+      20    unavailable: 'Mất kết nối, đang thử lại',
+      21    failed: 'Không kết nối được',
+      22    disconnected: 'Đã ngắt',
+      23 +  disabled: 'Thiếu VITE_PUSHER_KEY trong .env',                
+      24  };
+      25 
+      26  const timeOf = (iso) => new Date(iso).toLocaleTimeString('vi-VN
+          ', { hour: '2-digit', minute: '2-digit' });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● E2-07 đã commit (58715b8). Còn E2-08 là evidence. Mình xem lại script chụp của
+  Ex1 và cổng đang cấu hình để dùng lại.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Cổng: API 3001, web 5173. Giờ bật server và client dưới nền, rồi viết 2 script
+  evidence: một script kiểm auth bằng ID token thật, một script đếm WebSocket
+  trên Edge.
+
+  Made 1 scratchpad edit +40, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● Hai lỗi cần xử lý: lỗi 403 do applicationDefault() cần IAM API mà project chưa
+  bật, nên script evidence sẽ dùng cert(file service account) để ký tại máy, và
+  output lỗi có thể đã ghi một OAuth access token vào evidence/ex2-auth.txt,
+  mình đang kiểm tra ngay. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● File chứa token đã bị xoá trước khi commit, nên git status sạch. Mình sẽ sửa
+  script để chỉ ghi file khi thành công và khi lỗi chỉ in message. · summary
+
+  Made 2 scratchpad edits +15 -3, ran 1 shell command (ctrl+o to expand)
+
+● Evidence auth đã có đủ: 401, 401, 201 (senderUid lấy từ token, không lấy từ
+  body), và 400. Tiếp theo là script Edge đếm WebSocket qua CDP.
+
+  Made 1 scratchpad edit +96, ran 1 shell command (ctrl+o to expand)
+
+● Số đếm có lẫn socket không phải của Pusher: Vite HMR, và React StrictMode
+  mount effect 2 lần ở chế độ dev. Mình tách theo URL để đếm riêng socket
+  Pusher.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No Python here; using Edit instead.
+
+  Made 4 scratchpad edits +17 -8, ran 1 shell command (ctrl+o to expand)
+
+> mình có python qua uv ấy
+
+● Đã ghi nhớ: lần sau cần Python thì dùng uv run python. Realtime chỉ mở đúng 1
+  socket Pusher và không bị tràn ngang ở 375px; giờ mình xem ảnh chụp. · summary
+
+  Read 2 files, ran 1 shell command, wrote 1 memory (ctrl+o to expand)
+
+● Ảnh chụp ổn, cả desktop lẫn mobile đều không bị tràn. Giờ chạy grep kiểm chứng
+  theo Agents.md, lưu output test làm evidence, rồi dừng các server.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Hai kết quả grep đều nằm trong comment, không có anti-pattern thật trong code.
+  Mình sẽ chạy lại test với reporter verbose để xem từng test. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Giờ cập nhật README của Exercise: hai dòng Ex 2 trong bảng, dòng trạng thái,
+  phần ghi chú chấm Ex 2, và cách chạy Mongo dạng replica set.
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05/Exer
+      cise_Lab05" && cat >
+      /c/Users/quang/AppData/Local/Temp/claude/c5e64cdd0b7da477/683953bd…)
+  ⎿  Updated Exercise_Lab05\README.md +30 -7
+      12  | **Ex 0.2** | Zero-effect pagination, `@container` | Sprint 1
+          | `/ex0` | [client/src/ex0-split-context/](client/src/ex0-split
+          -context/) (`EvidenceGrid.jsx`, `EvidenceCard.jsx`, `FilterBar.
+          jsx`) | Không có | `E0-xx` |
+      13  | **Ex 1.1** | 60fps reels, IntersectionObserver | Sprint 2 | `
+          /ex1` | [client/src/ex1-reels/](client/src/ex1-reels/) (`ReelCa
+          rd.jsx`, `Reels.module.css`), video mẫu ở `client/public/reels/
+          ` | Không có | `E1-xx` |
+      14  | **Ex 1.2** | Express 5, Mongoose 8 `$inc` | Sprint 2 | `/ex1`
+           | [client/src/ex1-reels/](client/src/ex1-reels/) (`Ex1Page.jsx
+          `, `reelsApi.js`: nút endorse gọi API) | [server/src/models/Evi
+          denceReel.js](server/src/models/EvidenceReel.js), [server/src/r
+          outes/reels.js](server/src/routes/reels.js), [server/src/seed.j
+          s](server/src/seed.js) | `E1-xx` |
+      15 -| **Ex 2.1** | WebSocket không leak, Firebase v10 | Sprint 3 | 
+         -`/ex2` | [client/src/ex2-realtime/](client/src/ex2-realtime/) (
+         -`useRealtimeRoom.js`, `firebase.js`) | Không có | `E2-xx` |    
+      16 -| **Ex 2.2** | Change Streams, token-verified API | Sprint 3 | 
+         -`/ex2` | [client/src/ex2-realtime/](client/src/ex2-realtime/) |
+         - `server/src/models/Message.js`, `server/src/realtime/changeStr
+         -eam.js`, `server/src/middleware/verifyFirebaseToken.js` | `E2-x
+         -x` |                                                           
+      15 +| **Ex 2.1** | WebSocket không leak, Firebase modular | Sprint 
+         +3 | `/ex2` | [client/src/ex2-realtime/](client/src/ex2-realtime
+         +/) (`useRealtimeRoom.js`, `firebase.js`, `useAuthUser.js`, `Ex2
+         +Page.jsx`, `chatApi.js`); state phòng và tin ở `ex0-split-conte
+         +xt/appReducer.js` | [server/src/firebaseAdmin.js](server/src/fi
+         +rebaseAdmin.js), [server/src/middleware/verifyFirebaseToken.js]
+         +(server/src/middleware/verifyFirebaseToken.js), [server/src/rou
+         +tes/messages.js](server/src/routes/messages.js) | `E2-01…08` | 
+      16 +| **Ex 2.2** | Change Streams → Pusher | Sprint 3 | `/ex2` | [c
+         +lient/src/ex2-realtime/](client/src/ex2-realtime/) (nhận event 
+         +`new-message`) | [server/src/models/Message.js](server/src/mode
+         +ls/Message.js), [server/src/realtime/changeStream.js](server/sr
+         +c/realtime/changeStream.js), [server/src/realtime/pusher.js](se
+         +rver/src/realtime/pusher.js) | `E2-01…08` |                    
+      17  | **Ex 3.1** | WebMCP `registerTool` read-only | Sprint 3 | `/e
+          x3` | [client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`useEvi
+          denceMcp.js`) | Không có | `E3-xx` |
+      18  | **Ex 3.2** | Consent gate, `llms.txt` | Sprint 3 | `/ex3` | [
+          client/src/ex3-webmcp/](client/src/ex3-webmcp/) (`sendSupportMe
+          ssage.js`), `client/public/llms.txt` | Không có | `E3-xx` |
+      19 
+      20 -> Trạng thái: **Ex 0 và Ex 1 đã xong**; Ex 2 và Ex 3 chưa làm (
+         -tên file ở hai dòng đó là kế hoạch). Trạng thái từng task: [TAS
+         -K_DECOMPOSITION.md](TASK_DECOMPOSITION.md). Bằng chứng lưu ở [e
+         -vidence/](evidence/), tên file bắt đầu bằng `ex0-`, `ex1-`, `ex
+         -2-`, `ex3-`.                                                   
+      20 +> Trạng thái: **Ex 0, Ex 1 và Ex 2 đã xong**; Ex 3 chưa làm (tê
+         +n file ở hai dòng Ex 3 là kế hoạch). Trạng thái từng task: [TAS
+         +K_DECOMPOSITION.md](TASK_DECOMPOSITION.md). Bằng chứng lưu ở [e
+         +vidence/](evidence/), tên file bắt đầu bằng `ex0-`, `ex1-`, `ex
+         +2-`, `ex3-`.                                                   
+      21 
+      22  ## 2. Sprint ghép exercise nào
+      23 
+     ...
+      57 
+      58  Bằng chứng: `evidence/ex1-01…04-*.png`, `ex1-autoplay-log.json`
+           (sau khi lướt nhanh chỉ 1 video phát, đúng video đang hiện), `
+          ex1-stress.txt` (50 request đồng thời tăng đúng 50; bản read-mo
+          dify-write đối chứng chỉ tăng 1).
+      59 
+      60 +### Exercise 2 (slide 13, 14, 20, 21, 22, 32) → `/ex2`, folder 
+         +`client/src/ex2-realtime/` và `server/src/`                    
+      61 +                                                               
+      62 +| Yêu cầu của đề | Nơi thực hiện |                             
+      63 +|---|---|                                                      
+      64 +| Schema chat chuẩn hoá: `roomId`, `senderUid`, `senderName`, `
+         +role`, `text` (≤ 500), `timestamps`, index `{ roomId: 1, create
+         +dAt: -1 }` | `server/src/models/Message.js` |                  
+      65 +| Firebase Admin xác thực ID token; thiếu token → 401 `Missing 
+         +token`, token sai → 401 `Unauthorized` | `server/src/middleware
+         +/verifyFirebaseToken.js`, `server/src/firebaseAdmin.js` (import
+         + modular `firebase-admin/app`, `firebase-admin/auth`) |        
+      66 +| `POST /api/v2/rooms/:roomId/messages` sau token guard; người 
+         +gửi lấy từ token, bỏ qua `senderUid` trong body. `GET` trả 50 t
+         +in gần nhất | `server/src/routes/messages.js` |                
+      67 +| Change Stream `$match: { operationType: 'insert' }` → `pusher
+         +.trigger('room-<roomId>', 'new-message', …)`; lỗi thì đóng stre
+         +am và mở lại sau 1 giây | `server/src/realtime/changeStream.js`
+         +, khởi động trong `server/src/server.js` |                     
+      68 +| Firebase client SDK modular (`initializeApp`, `getAuth`, `sig
+         +nInWithPopup`), không dùng v8 `firebase.auth()` | `client/src/e
+         +x2-realtime/firebase.js`, `useAuthUser.js` |                   
+      69 +| Hook Pusher deps `[roomId, dispatch]` (không có `messages`), 
+         +cleanup `unbind_all` → `unsubscribe` → `disconnect` | `client/s
+         +rc/ex2-realtime/useRealtimeRoom.js` |                          
+      70 +| Tin nhắn đi qua reducer chung (`SET_ROOM`, `SET_MESSAGES`, `A
+         +PPEND_MESSAGE` bỏ qua trùng `_id` và khác phòng) | `client/src/
+         +ex0-split-context/appReducer.js` |                             
+      71 +| Danh sách tin `role="log"` `aria-live="polite"`, ô gửi khoá k
+         +hi chưa đăng nhập, gửi kèm `Authorization: Bearer` | `client/sr
+         +c/ex2-realtime/Ex2Page.jsx`, `chatApi.js` |                    
+      72 +| Sprint 3: đúng 1 WebSocket qua 10 tin (đo thêm 50 tin và đổi 
+         +phòng) | [evidence/ex2-websocket-log.json](evidence/ex2-websock
+         +et-log.json) |                                                 
+      73 +                                                               
+      74 +Bằng chứng:                                                    
+      75 +- `ex2-websocket-log.json` và `ex2-01…04-*.png`: tin được ghi t
+         +hẳng vào MongoDB bằng `mongosh` (không qua API), Change Stream 
+         +đẩy qua Pusher tới Edge. `pusherSocketsOpen` luôn là 1 sau 10 t
+         +in và sau 60 tin. Đổi phòng thì đóng 1 socket và mở 1 socket mớ
+         +i. 5 tin của phòng cũ ghi sau khi đổi phòng không hiện. Lúc loa
+         +d có 2 socket created và 1 closed vì React StrictMode ở dev chạ
+         +y effect hai lần; đây cũng là bằng chứng cleanup có chạy.      
+      76 +- `ex2-auth.txt`: gọi API thật. Không có token → 401, token giả
+         + → 401, ID token Firebase thật → 201 với `senderUid` lấy từ tok
+         +en (body cố gửi `senderUid: 'hacker'` nhưng bị bỏ qua), phòng s
+         +ai → 400. ID token lấy bằng `createCustomToken` + `signInWithCu
+         +stomToken` cho user kiểm thử `lab05-evidence-bot`, không in tok
+         +en ra file.                                                    
+      77 +- `ex2-test-output.txt`: toàn bộ test server và client.        
+      78 +                                                               
+      79  ## 4. Chạy
+      80 
+      81  ```bash
+     … +21 lines (ctrl+o to expand)
+
+● README đã xong; lần đầu node chưa có trong PATH nên mình chạy lại qua fnm. Kế
+  tiếp mình sẽ thêm các lỗi AI thực tế gặp trong Ex2 vào danh sách ứng viên của
+  AI_FAILURE_AUDIT.md. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Update(AI_FAILURE_AUDIT.md)
+  ⎿  Added 4 lines
+      22  | 3 | Slide 16 vs 27 | Consent gọi qua `navigator.modelContext.
+          requestUserInteraction` thay vì tham số `client` của `execute`
+          | So với spec WebMCP |
+      23  | 4 | Slide 25 | Read-modify-write gây lost update | Stress tes
+          t 50 request đồng thời, so counter |
+      24  | 5 | Slide 14 | Change Stream trên MongoDB standalone báo lỗi
+          | Chạy `watch()` với mongo không có `--replSet` |
+      25 +| 6 | Slide 32 (đã gặp, Ex 2) | Code mẫu `admin.auth().verifyId
+         +Token()` và `admin.credential.cert()`: firebase-admin v14 không
+         + còn `auth` / `credential` trên default export | `import admin 
+         +from 'firebase-admin'; admin.credential` → `undefined`. Bản sửa
+         + dùng `firebase-admin/app` + `firebase-admin/auth`: `Exercise_L
+         +ab05/server/src/firebaseAdmin.js` (commit `1690db7`) |         
+      26 +| 7 | Ex 2, E2-07 (đã gặp) | AI viết `firebase.js` gọi `getAuth
+         +(initializeApp(config))` ngay khi import: máy thiếu `.env` thì 
+         +ném `auth/invalid-api-key` và sập cả app, kể cả `/ex0`, `/ex1` 
+         +| Chạy `VITE_FIREBASE_API_KEY= npx vitest run src/App.test.jsx`
+         + với bản cũ → `FirebaseError: auth/invalid-api-key`, 0 test chạ
+         +y. Bản sửa chỉ khởi tạo khi có key (commit `58715b8`), kiểm lại
+         + 59/59 pass khi không có key |                                 
+      27 +| 8 | Ex 2, E2-02 (đã gặp) | AI viết test dùng `vi.fn().mockRej
+         +ectedValue(...)`: Vitest 5 đánh fail test dù middleware đã bắt 
+         +lỗi và trả đúng 401 | In `res.status` trong test → `401 {"error
+         +":"Unauthorized"}` nhưng test vẫn đỏ. Sửa bằng stub hàm thường 
+         +(`verifyFirebaseToken.test.js`, commit `1690db7`) |            
+      28 +| 9 | Ex 2, E2-08 (đã gặp, bảo mật) | Script evidence của AI dù
+         +ng `createCustomToken` với `applicationDefault()`: v14 gọi IAM 
+         +`signBlob` (403 vì API chưa bật), và object lỗi in nguyên `Auth
+         +orization: Bearer ya29…` (OAuth access token). Lệnh `2>&1 \| Se
+         +t-Content` đã ghi token đó vào `evidence/ex2-auth.txt` | Phát h
+         +iện trước khi `git add`, file bị xoá, chưa vào git. Bản sửa: ký
+         + bằng `cert(service account)`, lỗi chỉ in `err.message`, script
+         + chỉ ghi file khi chạy thành công |                            
+      29  ## 3. Các mục audit
+      30 
+      31  ### Mục 1: Test Profiler không phát hiện được re-render từ cont
+          ext (Exercise 0, E0-04)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Không có secret nào trong phần đã stage (quét ra 0 kết quả); Pusher key trong
+  log là key công khai VITE_ nên không đáng lo. Tôi sẽ commit E2-08 tiếp theo.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Exercise 2 đã xong, mỗi task một commit (1690db7 → 00bf133), working tree
+  sạch, chưa push.
+
+  Ex2 làm được gì:
+  - Server:
+    - Muốn ghi tin phải có Firebase ID token hợp lệ. Thiếu token hoặc token sai
+      đều trả 401. Người gửi lấy từ token, không lấy từ body.
+    - Lấy lịch sử thì trả 50 tin gần nhất.
+    - MongoDB Change Stream đẩy mỗi tin mới sang Pusher. Stream lỗi thì tự đóng
+      và mở lại sau 1 giây.
+  - Client (/ex2):
+    - Đăng nhập Google, có 2 phòng chat.
+    - Tin nhắn đi qua reducer chung của Ex0 và không bị hiện trùng.
+    - Mỗi phòng chỉ mở 1 kết nối Pusher, khi đổi phòng hay rời trang thì đóng
+      hẳn.
+    - Thiếu key trong .env thì /ex0 và /ex1 vẫn chạy, /ex2 chỉ báo thiếu cấu
+      hình.
+
+  Đã kiểm chứng:
+  - Test: server 34/34, client 59/59 đều pass. Lint và build sạch.
+  - Trên Edge thật, mình ghi tin thẳng vào MongoDB (không qua API): sau 10 tin
+    rồi 60 tin vẫn chỉ có đúng 1 socket Pusher mở. Đổi phòng thì đóng 1, mở 1,
+    và tin của phòng cũ không hiện.
+  - Gọi API thật: không token → 401, token giả → 401, ID token thật → 201, phòng
+    sai → 400.
+  - README đã có bảng "Ghi chú chấm bài" cho Ex2, kèm cách tạo Mongo replica set
+    trên máy khác.
+  - AI_FAILURE_AUDIT.md có thêm 4 lỗi thật gặp trong Ex2 (mục 6–9), trong đó có
+    lỗi admin.auth() ở slide 32 không chạy với firebase-admin v14.
+
+  Chưa kiểm: chưa ai bấm "Đăng nhập Google" rồi gửi tin trên trình duyệt. Phần
+  evidence lấy token bằng script thay vì đăng nhập tay. Bạn nên thử 1 lần: chạy
+  server và client, vào localhost:5173/ex2, đăng nhập rồi gửi một tin.
+
+  Một sự cố bảo mật nhỏ, đã xử lý:
+  - Khi chạy script evidence, object lỗi của firebase-admin in ra một OAuth
+    access token ngắn hạn (hết hạn trong khoảng 1 giờ), và token đó bị ghi vào
+    evidence/ex2-auth.txt.
+  - Mình đã phát hiện và xoá file trước khi git add, nên token không vào git.
+    Service account key không bị lộ, bạn không cần làm gì thêm.
+  - Quét secret trước commit ra 0 kết quả. Pusher key xuất hiện trong log là key
+    công khai.
+
+  Mình đã ghi nhớ là Python chạy qua uv run python.
+
+  Theo Agents.md mình cần hỏi trước khi push: bạn có muốn mình push 9 commit Ex2
+  lên GitHub không, hay để làm xong Ex3 rồi push một lần?
+
+> ok ghi lỗi đó vào ai audit đi, nôm na thì là tự chạy script in nhầm oath
+  access token
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(cd "c:/Dev/Projects/MSIS207_Labs/24520626_QuangPhuHung_MSIS207_Lab05" &&
+      cat >> AI_FAILURE_AUDIT.md <<'EOF'…)
+  ⎿  Updated AI_FAILURE_AUDIT.md +12 -2
+      1  # AI Failure Audit — Lab 05
+      2 
+      3  > Chiếm 15% điểm. **Nội dung do bạn viết từ lỗi thật bạn đã gặp.
+         ** AI chỉ chỉnh câu chữ và định dạng, không bịa prompt, bằng chứ
+         ng, commit hash hay kết quả DevTools.
+      4 -> Trạng thái: 1 mục (Exercise 0).                               
+      4 +> Trạng thái: 2 mục (Exercise 0, Exercise 2).                   
+      5 
+      6  ## 1. Cách điền mỗi mục (slide 18 và 29)
+      7 
+     ...
+      25  | 6 | Slide 32 (đã gặp, Ex 2) | Code mẫu `admin.auth().verifyId
+          Token()` và `admin.credential.cert()`: firebase-admin v14 không
+           còn `auth` / `credential` trên default export | `import admin
+          from 'firebase-admin'; admin.credential` → `undefined`. Bản sửa
+           dùng `firebase-admin/app` + `firebase-admin/auth`: `Exercise_L
+          ab05/server/src/firebaseAdmin.js` (commit `1690db7`) |
+      26  | 7 | Ex 2, E2-07 (đã gặp) | AI viết `firebase.js` gọi `getAuth
+          (initializeApp(config))` ngay khi import: máy thiếu `.env` thì
+          ném `auth/invalid-api-key` và sập cả app, kể cả `/ex0`, `/ex1`
+          | Chạy `VITE_FIREBASE_API_KEY= npx vitest run src/App.test.jsx`
+           với bản cũ → `FirebaseError: auth/invalid-api-key`, 0 test chạ
+          y. Bản sửa chỉ khởi tạo khi có key (commit `58715b8`), kiểm lại
+           59/59 pass khi không có key |
+      27  | 8 | Ex 2, E2-02 (đã gặp) | AI viết test dùng `vi.fn().mockRej
+          ectedValue(...)`: Vitest 5 đánh fail test dù middleware đã bắt
+          lỗi và trả đúng 401 | In `res.status` trong test → `401 {"error
+          ":"Unauthorized"}` nhưng test vẫn đỏ. Sửa bằng stub hàm thường
+          (`verifyFirebaseToken.test.js`, commit `1690db7`) |
+      28 -| 9 | Ex 2, E2-08 (đã gặp, bảo mật) | Script evidence của AI dù
+         -ng `createCustomToken` với `applicationDefault()`: v14 gọi IAM 
+         -`signBlob` (403 vì API chưa bật), và object lỗi in nguyên `Auth
+         -orization: Bearer ya29…` (OAuth access token). Lệnh `2>&1 \| Se
+         -t-Content` đã ghi token đó vào `evidence/ex2-auth.txt` | Phát h
+         -iện trước khi `git add`, file bị xoá, chưa vào git. Bản sửa: ký
+         - bằng `cert(service account)`, lỗi chỉ in `err.message`, script
+         - chỉ ghi file khi chạy thành công |                            
+      28 +| 9 | Ex 2, E2-08 (đã gặp, bảo mật) | Script evidence của AI dù
+         +ng `createCustomToken` với `applicationDefault()`: v14 gọi IAM 
+         +`signBlob` (403 vì API chưa bật), và object lỗi in nguyên `Auth
+         +orization: Bearer ya29…` (OAuth access token). Lệnh `2>&1 \| Se
+         +t-Content` đã ghi token đó vào `evidence/ex2-auth.txt` | Đã viế
+         +t thành **Mục 2** bên dưới |                                   
+      29  ## 3. Các mục audit
+      30 
+      31  ### Mục 1: Test Profiler không phát hiện được re-render từ cont
+          ext (Exercise 0, E0-04)
+     ...
+      37  | Root cause | `onRender` của `<Profiler>` không được gọi khi c
+          omponent con render lại do **context** đổi (update lan qua cont
+          ext propagation, không đi qua chính fiber của Profiler). Test l
+          uôn xanh dù `ThemeToggle` có đọc state hay không, nên nó không
+          chứng minh được gì. Đây là kiểu "test xanh giả" |
+      38  | Bằng chứng | Mutation check: thêm `useAppState()` vào `ThemeT
+          oggle.jsx` rồi chạy test cũ: **3/3 passed** (đáng lẽ phải fail)
+          . Test debug riêng: một component đọc `useAppState()` bọc trong
+           `<Profiler>` hiển thị `currentPage` đổi từ 1 sang 2 sau khi bấ
+          m, nhưng bộ đếm `onRender` vẫn là 1 |
+      39  | Corrected diff | Bỏ `<Profiler>`; render `ThemeToggle` **chỉ*
+          * trong `<AppDispatchContext.Provider value={vi.fn()}>`. Nếu co
+          mponent đọc `useAppState()` thì hook ném lỗi và test fail. Kiểm
+           lại hai chiều: bản cố tình sai → 1 failed, bản gốc → 3/3 passe
+          d. Commit `acb0ec5` (`ThemeToggle.test.jsx`). Kiểm thêm trên Ed
+          ge thật bằng hook của React DevTools: `Exercise_Lab05/evidence/
+          ex0-render-log.json` (có kiểm ngược) |
+      40 +                                                               
+      41 +### Mục 2: Script evidence in nhầm OAuth access token ra output
+         + và ghi vào file evidence (Exercise 2, E2-08)                  
+      42 +                                                               
+      43 +| Phần | Nội dung |                                            
+      44 +|---|---|                                                      
+      45 +| Failure prompt | "ok á làm đi, và hoàn thiện ex2" (AI tự viết
+         + script chụp evidence E2-08: lấy Firebase ID token thật bằng `c
+         +reateCustomToken` rồi gọi API, lưu kết quả vào `evidence/ex2-au
+         +th.txt`) |                                                     
+      46 +| Output sai | AI chạy script bằng `node ... 2>&1 \| Tee-Object
+         + ...; $out \| Set-Content ../evidence/ex2-auth.txt`, gộp cả std
+         +err vào file evidence. `createCustomToken` lỗi 403, Node in ngu
+         +yên object `FirebaseAuthError`, trong đó có header `Authorizati
+         +on: Bearer ya29.…` (OAuth access token của service account). To
+         +ken đó hiện ra terminal và bị ghi vào `evidence/ex2-auth.txt` (
+         +142 dòng), là file sắp được commit lên repo public |           
+      47 +| Root cause | (1) Script để lỗi không bắt, nên Node in toàn bộ
+         + object lỗi. Object lỗi của firebase-admin chứa cả request conf
+         +ig, kể cả header xác thực. (2) Redirect `2>&1` vào file evidenc
+         +e: output lỗi bị coi như kết quả. (3) Lỗi gốc 403: `application
+         +Default()` trong firebase-admin v14 ký custom token qua IAM `si
+         +gnBlob` (project chưa bật IAM Service Account Credentials API) 
+         +thay vì ký tại máy bằng private key |                          
+      48 +| Bằng chứng | Kiểm file ngay sau lần chạy lỗi: `exists, lines:
+         + 142`, `has token: True` (`Select-String -Pattern 'ya29'`). Fil
+         +e đã được xoá trước `git add`; `git status --short` sạch, nên t
+         +oken không vào lịch sử git. Không in lại token ở đây. Access to
+         +ken loại này hết hạn sau khoảng 1 giờ; private key của service 
+         +account không bị lộ |                                          
+      49 +| Corrected diff | Trong script evidence: `initializeApp({ cred
+         +ential: cert(process.env.GOOGLE_APPLICATION_CREDENTIALS) })` để
+         + ký custom token tại máy; `process.on('uncaughtException', (err
+         +) => { console.error('FAILED:', err.code, err.message.split('\n
+         +')[0]); process.exit(1); })` để lỗi chỉ in message; script tự `
+         +writeFileSync` file evidence **chỉ khi chạy thành công**, không
+         + redirect stderr vào file. Chạy lại: `evidence/ex2-auth.txt` ch
+         +ỉ có 401 / 401 / 201 / 400, không có token. Thêm bước quét diff
+         + đã stage trước khi commit (`ya29\.`, `BEGIN PRIVATE KEY`, `pri
+         +vate_key`, `AIza…`): 0 kết quả. Commit evidence sạch: `00bf133`
+         + |                                                             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Mình đã ghi lỗi này thành Mục 2 trong AI_FAILURE_AUDIT.md và commit (3950edf,
+  chưa push). Mục 2 gồm đủ 5 phần như Mục 1:
+
+  - Failure prompt: câu "ok á làm đi, và hoàn thiện ex2" của bạn. Script do AI
+    tự viết để lấy evidence E2-08.
+  - Output sai: script không bắt lỗi, nên Node in nguyên object lỗi của
+    firebase-admin. Trong object đó có Authorization: Bearer ya29…, tức OAuth
+    access token. Lệnh chạy lại dồn cả output lỗi (2>&1) vào
+    evidence/ex2-auth.txt, nên token bị ghi vào file evidence.
+  - Root cause: có 3 nguyên nhân:
+    - Script không bắt lỗi.
+    - Output lỗi bị ghi chung vào file evidence.
+    - applicationDefault() của firebase-admin v14 không ký custom token ngay
+      trên máy mà gọi IAM signBlob, nên bị 403.
+  - Bằng chứng: kiểm file ngay sau khi chạy thì thấy has token: True. File đã bị
+    xoá trước git add, git sạch. Mục này không chép lại token.
+  - Cách sửa: script giờ ký bằng cert(service account), khi lỗi chỉ in
+    err.message, và chỉ ghi file khi chạy thành công. Trước khi commit có thêm
+    bước quét secret, ra 0 kết quả. Commit evidence sạch là 00bf133.
+
+  Dòng #9 trong bảng ứng viên giờ trỏ sang Mục 2, dòng trạng thái đổi thành "2
+  mục".
+
+  Bạn muốn push luôn 10 commit này lên GitHub, hay để làm xong Ex3 rồi push một
+  lần?
+
+> <ide_opened_file>The user opened the file
+  c:\Dev\Projects\MSIS207_Labs\24520626_QuangPhuHung_MSIS207_Lab04\.gitignore
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+> ok giờ brainstorm exercise còn lại đi
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
