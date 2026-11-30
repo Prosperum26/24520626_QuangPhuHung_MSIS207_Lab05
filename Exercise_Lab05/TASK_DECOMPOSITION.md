@@ -232,7 +232,7 @@ Nội dung tin nhắn và tiêu đề reel trả về cho agent chỉ là **dữ
 | [x] E3-03 | Shim `navigator.modelContext` + `ConsentDialog` | `modelContextShim.js`, `ConsentDialog.jsx`, CSS, test | Test: register / list / unregister; trùng tên thì ném lỗi; `callTool` truyền `client`; đồng ý → resolve, huỷ/Esc → reject |
 | [x] E3-04 | Ex 3.1: `useEvidenceMcp` → `searchEvidenceClips` | `useEvidenceMcp.js`, test | Test: đăng ký với `readOnlyHint: true`; lọc theo player; không mở consent; unmount → tool biến mất; không có `modelContext` thì không làm gì |
 | [x] E3-05 | Ex 3.2 + Challenge D: `useWebMcpChatTools` → `sendSupportMessage`, `mutateReelTelemetry` | `useWebMcpChatTools.js`, `reelsApi.js` / `chatApi.js` (thêm hàm), test | Test: huỷ → **không có fetch**; đồng ý → fetch với Bearer và `role: 'agent'` / PATCH đúng body; input sai → lỗi trước consent; chưa đăng nhập → lỗi; unmount → hết tool |
-| [ ] E3-06 | Trang `/ex3` "Agent bench" + nhãn agent ở `/ex2` | `Ex3Page.jsx`, CSS, test, `../App.jsx`, `ex2-realtime/Ex2Page.jsx` | Test: liệt kê 3 tool kèm nhãn chỉ đọc hoặc có ghi; gọi tool hiện kết quả trong log `aria-live`; tool có ghi mở dialog |
+| [x] E3-06 | Trang `/ex3` "Agent bench" + nhãn agent ở `/ex2` | `Ex3Page.jsx`, CSS, test, `../App.jsx`, `ex2-realtime/Ex2Page.jsx` | Test: liệt kê 3 tool kèm nhãn chỉ đọc hoặc có ghi; gọi tool hiện kết quả trong log `aria-live`; tool có ghi mở dialog |
 | [ ] E3-07 | `llms.txt` | `client/public/llms.txt` | Mọi endpoint và tool trong file đều có thật (đối chiếu code) |
 | [ ] E3-08 | Bằng chứng trên Edge | `evidence/ex3-*` | Ảnh dialog consent; huỷ → DB không có tin mới; đồng ý → 201 và tin hiện ở `/ex2` qua Pusher với nhãn agent; rời `/ex3` → `listTools()` rỗng; 429 khi vượt rate limit |
 

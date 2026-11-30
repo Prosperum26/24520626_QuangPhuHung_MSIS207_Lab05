@@ -87,6 +87,15 @@ describe('Ex2Page', () => {
     expect(screen.getByRole('textbox', { name: /tin nhắn/i })).toHaveValue('');
   });
 
+  it('labels agent-initiated messages (Ex 3.2)', async () => {
+    fetch.mockReturnValueOnce(json([msg('h'), msg('g', { role: 'agent', text: 'tin của agent' })]));
+    renderPage();
+    const log = screen.getByRole('log');
+    const agentMsg = (await within(log).findByText('tin của agent')).closest('li');
+    expect(agentMsg).toHaveTextContent(/Agent · đã duyệt/);
+    expect(within(log).getByText('tin h').closest('li')).not.toHaveTextContent(/Agent/);
+  });
+
   it('shows messages pushed by Pusher in the live region', async () => {
     renderPage();
     await act(async () => {});

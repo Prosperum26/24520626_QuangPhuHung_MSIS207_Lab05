@@ -212,6 +212,16 @@
   font-weight: 700;
 }
 
+/* Ex 3.2: tin do tool WebMCP gửi sau khi người dùng xác nhận. */
+.agent {
+  padding: 0 0.375rem;
+  border: 1px solid var(--warn);
+  border-radius: 0.25rem;
+  color: var(--warn);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .text {
   margin: 0.125rem 0 0;
   overflow-wrap: anywhere;

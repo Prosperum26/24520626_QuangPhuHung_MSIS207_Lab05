@@ -11,7 +11,17 @@ import { requestConsent } from './consentBridge.js';
 export function createModelContext() {
   const tools = new Map();
   const listeners = new Set();
-  const notify = () => listeners.forEach((fn) => fn());
+  // listTools trả cùng một mảng tới khi danh sách đổi, để dùng được với useSyncExternalStore.
+  let snapshot = [];
+  const notify = () => {
+    snapshot = [...tools.values()].map(({ name, description, parameters, readOnlyHint }) => ({
+      name,
+      description,
+      parameters,
+      readOnlyHint,
+    }));
+    listeners.forEach((fn) => fn());
+  };
 
   return {
     registerTool(tool) {
@@ -23,12 +33,7 @@ export function createModelContext() {
       if (tools.delete(name)) notify();
     },
     listTools() {
-      return [...tools.values()].map(({ name, description, parameters, readOnlyHint }) => ({
-        name,
-        description,
-        parameters,
-        readOnlyHint,
-      }));
+      return snapshot;
     },
     async callTool(name, args = {}) {
       const tool = tools.get(name);

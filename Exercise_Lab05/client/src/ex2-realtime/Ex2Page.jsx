@@ -134,6 +134,7 @@ export default function Ex2Page() {
             <li key={m._id} className={styles.msg} data-own={user?.uid === m.senderUid || undefined}>
               <p className={styles.meta}>
                 <span className={styles.sender}>{m.senderName}</span>
+                {m.role === 'agent' && <span className={styles.agent}>Agent · đã duyệt</span>}
                 <time dateTime={m.createdAt}>{timeOf(m.createdAt)}</time>
               </p>
               <p className={styles.text}>{m.text}</p>

@@ -15,6 +15,15 @@ describe('createModelContext', () => {
     expect(mc.listTools()).toEqual([]);
   });
 
+  it('listTools returns the same array until the tool list changes', () => {
+    const mc = createModelContext();
+    mc.registerTool(echo);
+    const first = mc.listTools();
+    expect(mc.listTools()).toBe(first);
+    mc.unregisterTool('echo');
+    expect(mc.listTools()).not.toBe(first);
+  });
+
   it('throws when a tool name is registered twice', () => {
     const mc = createModelContext();
     mc.registerTool(echo);
