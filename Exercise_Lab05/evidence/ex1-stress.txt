@@ -1,0 +1,14 @@
+# Exercise 1 stress test: 50 concurrent PATCH /api/v2/reels/:id/endorse
+# 2026-11-30T07:27:26.575Z  server: Express 5 + Mongoose 8, MongoDB 8 (container msis207-lab04-mongo)
+
+Reel: TanVuu handcam: Beryl full-auto Miramar (6b0d23c7f0aa0024c423d01f)
+endorsements before: 100
+requests sent:       50 (Promise.all, 69 ms)
+HTTP 200 responses:  50
+endorsements after:  150
+difference:          50  -> PASS (no lost update)
+
+# Control: the same 50 concurrent requests with the forbidden read-modify-write
+# (findById -> endorsements += 1 -> save()) instead of $inc, run in server/src/routes/reels.test.js
+# ("is atomic: 50 concurrent requests add exactly 50") during E1-03, then reverted:
+AssertionError: expected 1 to be 50  -> 49 updates lost

@@ -37,4 +37,4 @@ Cần Node 22 trở lên và Docker (hoặc MongoDB Atlas). Change Streams cần
 docker compose up -d
 ```
 
-Mỗi project (`client/`, `server/`) có `package.json` riêng; chạy `npm install` và `npm run dev` trong từng folder. Chi tiết: [Exercise_Lab05/README.md](Exercise_Lab05/README.md#3-chạy) và [Homework_Lab05/README.md](Homework_Lab05/README.md#3-chạy).
+Mỗi project (`client/`, `server/`) có `package.json` riêng; chạy `npm install` và `npm run dev` trong từng folder. Chi tiết: [Exercise_Lab05/README.md](Exercise_Lab05/README.md#4-chạy) và [Homework_Lab05/README.md](Homework_Lab05/README.md#3-chạy).

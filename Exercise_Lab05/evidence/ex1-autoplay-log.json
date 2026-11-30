@@ -1,0 +1,109 @@
+[
+  {
+    "step": "Load /ex1 (reel 1 in view)",
+    "videos": [
+      {
+        "index": 0,
+        "playing": true,
+        "muted": true,
+        "visibleRatio": 1,
+        "inView": true
+      },
+      {
+        "index": 1,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 2,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 3,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      }
+    ]
+  },
+  {
+    "step": "Fast scroll to reel 4 (3 reels in ~150 ms)",
+    "videos": [
+      {
+        "index": 0,
+        "playing": false,
+        "muted": true,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 1,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 2,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 3,
+        "playing": true,
+        "muted": false,
+        "visibleRatio": 1,
+        "inView": true
+      }
+    ],
+    "playingCount": 1,
+    "onlyVisiblePlays": true
+  },
+  {
+    "step": "Click endorse on reel 4 (real API)",
+    "before": 2,
+    "after": 3
+  },
+  {
+    "step": "Load /ex1 at 375px",
+    "horizontalOverflowPx": 0,
+    "videos": [
+      {
+        "index": 0,
+        "playing": true,
+        "muted": true,
+        "visibleRatio": 1,
+        "inView": true
+      },
+      {
+        "index": 1,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 2,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      },
+      {
+        "index": 3,
+        "playing": false,
+        "muted": false,
+        "visibleRatio": 0,
+        "inView": false
+      }
+    ]
+  }
+]
