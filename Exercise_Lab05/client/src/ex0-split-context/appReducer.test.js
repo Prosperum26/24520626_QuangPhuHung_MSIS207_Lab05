@@ -40,3 +40,52 @@ describe('appReducer', () => {
     expect(Array.isArray(initialState.evidenceList)).toBe(true);
   });
 });
+
+// Ex 2: phòng chat và tin nhắn dùng chung reducer với Ex 0.
+describe('appReducer: chat (Ex 2)', () => {
+  const msg = (id, roomId = 'community-appeal') => ({ _id: id, roomId, text: id });
+
+  it('starts in community-appeal with no messages', () => {
+    expect(initialState).toMatchObject({ activeRoom: 'community-appeal', messages: [] });
+  });
+
+  it('SET_ROOM switches room and clears the old messages', () => {
+    const state = { ...initialState, messages: [msg('a')] };
+    const next = appReducer(state, { type: 'SET_ROOM', payload: 'hen-ho' });
+    expect(next.activeRoom).toBe('hen-ho');
+    expect(next.messages).toEqual([]);
+  });
+
+  it('SET_ROOM to the same room keeps state unchanged', () => {
+    const state = { ...initialState, messages: [msg('a')] };
+    expect(appReducer(state, { type: 'SET_ROOM', payload: 'community-appeal' })).toBe(state);
+  });
+
+  it('SET_MESSAGES replaces the list', () => {
+    const next = appReducer(initialState, { type: 'SET_MESSAGES', payload: [msg('a'), msg('b')] });
+    expect(next.messages.map((m) => m._id)).toEqual(['a', 'b']);
+  });
+
+  it('APPEND_MESSAGE adds to the end', () => {
+    const state = { ...initialState, messages: [msg('a')] };
+    const next = appReducer(state, { type: 'APPEND_MESSAGE', payload: msg('b') });
+    expect(next.messages.map((m) => m._id)).toEqual(['a', 'b']);
+  });
+
+  it('APPEND_MESSAGE ignores a duplicate _id (POST response and Pusher event)', () => {
+    const state = { ...initialState, messages: [msg('a')] };
+    expect(appReducer(state, { type: 'APPEND_MESSAGE', payload: msg('a') })).toBe(state);
+  });
+
+  it('APPEND_MESSAGE ignores a message from another room', () => {
+    expect(appReducer(initialState, { type: 'APPEND_MESSAGE', payload: msg('x', 'hen-ho') })).toBe(initialState);
+  });
+
+  it('chat actions do not mutate the previous state', () => {
+    const before = Object.freeze({ ...initialState, messages: Object.freeze([msg('a')]) });
+    appReducer(before, { type: 'APPEND_MESSAGE', payload: msg('b') });
+    appReducer(before, { type: 'SET_MESSAGES', payload: [] });
+    appReducer(before, { type: 'SET_ROOM', payload: 'hen-ho' });
+    expect(before.messages).toHaveLength(1);
+  });
+});
