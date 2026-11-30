@@ -157,7 +157,7 @@ Nguồn: slide 13, 14, 17, 26, 27, 32 trong [docs/Context.md](../docs/Context.md
 
 | ID | Việc | File | Xong khi |
 |---|---|---|---|
-| [ ] E2-01 | Model `Message` | `models/Message.js`, `models/Message.test.js` | Test: field bắt buộc, enum phòng và role, giới hạn 500 ký tự |
+| [x] E2-01 | Model `Message` | `models/Message.js`, `models/Message.test.js` | Test: field bắt buộc, enum phòng và role, giới hạn 500 ký tự |
 | [ ] E2-02 | Middleware `verifyFirebaseToken` (Express 5) | `middleware/verifyFirebaseToken.js`, test, `firebaseAdmin.js` | Test (mock `verifyIdToken`): thiếu header → 401 `Missing token`; token sai → 401 `Unauthorized`; đúng → `req.user` |
 | [ ] E2-03 | Route GET/POST tin nhắn | `routes/messages.js`, test, `app.js` | Test: POST không token → 401 và **không có document nào được ghi**; có token → 201 với `senderUid` từ token; phòng sai → 400; GET trả đúng thứ tự |
 | [ ] E2-04 | Change Stream → Pusher, phục hồi lỗi | `realtime/pusher.js`, `realtime/changeStream.js`, test, `server.js` | Test (`MongoMemoryReplSet`, mock pusher): insert → `trigger('room-…', 'new-message', { _id: string … })`; stream lỗi → mở stream mới |
