@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Ex1Page from './Ex1Page.jsx';
@@ -16,6 +16,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
 });
 afterEach(() => {
+  cleanup(); // unmount trước khi gỡ stub: hook afterEach chạy kiểu stack, cleanup ở setup.js chạy sau
   vi.unstubAllGlobals();
 });
 

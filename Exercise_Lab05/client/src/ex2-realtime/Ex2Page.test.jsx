@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../ex0-split-context/AppProvider.jsx';
@@ -43,7 +43,10 @@ beforeEach(() => {
   fake.rooms = [];
   vi.stubGlobal('fetch', vi.fn(() => json([])));
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup(); // unmount trước khi gỡ stub fetch (xem Ex1Page.test.jsx)
+  vi.unstubAllGlobals();
+});
 
 describe('Ex2Page', () => {
   it('loads the history of the active room into the live region', async () => {
