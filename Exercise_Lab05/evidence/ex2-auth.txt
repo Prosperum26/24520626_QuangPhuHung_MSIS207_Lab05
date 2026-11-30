@@ -1,0 +1,17 @@
+# Ex 2.1 evidence: verifyFirebaseToken (2026-11-30T08:18:56.204Z)
+POST http://localhost:3001/api/v2/rooms/community-appeal/messages
+ID token: Firebase thật của user kiểm thử "lab05-evidence-bot" (createCustomToken + signInWithCustomToken), không in ra đây.
+
+1. Không có header Authorization
+  -> HTTP 401 {"error":"Missing token"}
+
+2. Bearer token giả
+  -> HTTP 401 {"error":"Unauthorized"}
+
+3. Bearer ID token thật, body cố giả senderUid
+  -> HTTP 201 {"roomId":"community-appeal","senderUid":"lab05-evidence-bot","senderName":"Lab05 Evidence Bot","role":"human","text":"Tin từ evidence bot (ID token thật)","_id":"6b0d31708cd69463fb0387dd","createdAt":"2026-11-30T08:18:56.650Z","updatedAt":"2026-11-30T08:18:56.650Z","__v":0}
+
+4. Token thật nhưng phòng không tồn tại
+  -> HTTP 400 {"error":"Unknown room"}
+
+GET community-appeal sau 4 request: 1 tin (chỉ request 3 được ghi).

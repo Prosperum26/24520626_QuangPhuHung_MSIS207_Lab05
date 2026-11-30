@@ -22,6 +22,10 @@
 | 3 | Slide 16 vs 27 | Consent gọi qua `navigator.modelContext.requestUserInteraction` thay vì tham số `client` của `execute` | So với spec WebMCP |
 | 4 | Slide 25 | Read-modify-write gây lost update | Stress test 50 request đồng thời, so counter |
 | 5 | Slide 14 | Change Stream trên MongoDB standalone báo lỗi | Chạy `watch()` với mongo không có `--replSet` |
+| 6 | Slide 32 (đã gặp, Ex 2) | Code mẫu `admin.auth().verifyIdToken()` và `admin.credential.cert()`: firebase-admin v14 không còn `auth` / `credential` trên default export | `import admin from 'firebase-admin'; admin.credential` → `undefined`. Bản sửa dùng `firebase-admin/app` + `firebase-admin/auth`: `Exercise_Lab05/server/src/firebaseAdmin.js` (commit `1690db7`) |
+| 7 | Ex 2, E2-07 (đã gặp) | AI viết `firebase.js` gọi `getAuth(initializeApp(config))` ngay khi import: máy thiếu `.env` thì ném `auth/invalid-api-key` và sập cả app, kể cả `/ex0`, `/ex1` | Chạy `VITE_FIREBASE_API_KEY= npx vitest run src/App.test.jsx` với bản cũ → `FirebaseError: auth/invalid-api-key`, 0 test chạy. Bản sửa chỉ khởi tạo khi có key (commit `58715b8`), kiểm lại 59/59 pass khi không có key |
+| 8 | Ex 2, E2-02 (đã gặp) | AI viết test dùng `vi.fn().mockRejectedValue(...)`: Vitest 5 đánh fail test dù middleware đã bắt lỗi và trả đúng 401 | In `res.status` trong test → `401 {"error":"Unauthorized"}` nhưng test vẫn đỏ. Sửa bằng stub hàm thường (`verifyFirebaseToken.test.js`, commit `1690db7`) |
+| 9 | Ex 2, E2-08 (đã gặp, bảo mật) | Script evidence của AI dùng `createCustomToken` với `applicationDefault()`: v14 gọi IAM `signBlob` (403 vì API chưa bật), và object lỗi in nguyên `Authorization: Bearer ya29…` (OAuth access token). Lệnh `2>&1 \| Set-Content` đã ghi token đó vào `evidence/ex2-auth.txt` | Phát hiện trước khi `git add`, file bị xoá, chưa vào git. Bản sửa: ký bằng `cert(service account)`, lỗi chỉ in `err.message`, script chỉ ghi file khi chạy thành công |
 ## 3. Các mục audit
 
 ### Mục 1: Test Profiler không phát hiện được re-render từ context (Exercise 0, E0-04)

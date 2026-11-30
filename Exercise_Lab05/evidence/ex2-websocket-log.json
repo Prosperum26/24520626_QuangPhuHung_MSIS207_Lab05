@@ -1,0 +1,65 @@
+{
+  "capturedAt": "2026-11-30T08:20:15.824Z",
+  "browser": "Edg/158.0.4370.45",
+  "pusherSocketUrl": "wss://ws-ap1.pusher.com/app/fa19116ed933a93941b0",
+  "ignoredSockets": [
+    "ws://localhost:5173/"
+  ],
+  "note": "Chạy trên Vite dev: React StrictMode chạy effect 2 lần lúc mount (mở, teardown, mở lại), nên lúc load có 2 created / 1 closed. Chỉ số cần xem là pusherSocketsOpen.",
+  "steps": [
+    {
+      "step": "Load /ex2, community-appeal (history từ GET)",
+      "room": "Community Appeal Hub",
+      "status": "connected",
+      "messagesInLog": 1,
+      "pusherSocketsCreated": 2,
+      "pusherSocketsClosed": 1,
+      "pusherSocketsOpen": 1,
+      "newMessageFrames": 0
+    },
+    {
+      "step": "Sau 10 tin ghi thẳng MongoDB",
+      "room": "Community Appeal Hub",
+      "status": "connected",
+      "messagesInLog": 11,
+      "pusherSocketsCreated": 2,
+      "pusherSocketsClosed": 1,
+      "pusherSocketsOpen": 1,
+      "newMessageFrames": 10
+    },
+    {
+      "step": "Sau thêm 50 tin (tổng 60)",
+      "room": "Community Appeal Hub",
+      "status": "connected",
+      "messagesInLog": 61,
+      "pusherSocketsCreated": 2,
+      "pusherSocketsClosed": 1,
+      "pusherSocketsOpen": 1,
+      "newMessageFrames": 60
+    },
+    {
+      "step": "Đổi sang hen-ho",
+      "room": "Hẹn Hò Nhưng Không Yêu",
+      "status": "connected",
+      "messagesInLog": 0,
+      "pusherSocketsCreated": 3,
+      "pusherSocketsClosed": 2,
+      "pusherSocketsOpen": 1,
+      "newMessageFrames": 60
+    },
+    {
+      "step": "3 tin hen-ho + 5 tin community-appeal sau khi đổi phòng",
+      "room": "Hẹn Hò Nhưng Không Yêu",
+      "status": "connected",
+      "messagesInLog": 3,
+      "pusherSocketsCreated": 3,
+      "pusherSocketsClosed": 2,
+      "pusherSocketsOpen": 1,
+      "newMessageFrames": 63
+    },
+    {
+      "step": "Mobile 375px",
+      "horizontalOverflowPx": 0
+    }
+  ]
+}

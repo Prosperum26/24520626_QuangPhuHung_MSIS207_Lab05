@@ -1,0 +1,104 @@
+# Ex 2 test output (2026-11-30T15:20:51)
+
+## server: npx vitest run --reporter=verbose
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Missing token" without a Bearer header 20ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Missing token" for a non-Bearer scheme 3ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > returns 401 "Unauthorized" when Firebase rejects the token 3ms
+ ✓ src/middleware/verifyFirebaseToken.test.js > verifyFirebaseToken > puts the decoded token on req.user and continues 3ms
+ ✓ src/models/Message.test.js > Message schema > has the two rooms of the case study 2ms
+ ✓ src/models/Message.test.js > Message schema > accepts a valid message, defaults role to human and trims text 5ms
+ ✓ src/models/Message.test.js > Message schema > requires roomId, senderUid, senderName and text 1ms
+ ✓ src/models/Message.test.js > Message schema > rejects unknown rooms, unknown roles and text over 500 characters 0ms
+ ✓ src/models/Message.test.js > Message schema > has timestamps 0ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > accepts a valid reel and defaults endorsements to 0 6ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > requires title, tag, videoUrl and verticalRecoilDeg 3ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > rejects negative endorsements and unknown tags 1ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > stores numbers as numbers (not strings like legacy likes) 0ms
+ ✓ src/models/EvidenceReel.test.js > EvidenceReel schema > declares the { createdAt: -1, endorsements: -1 } index 0ms
+ ✓ src/app.test.js > app > GET /api/health returns ok 18ms
+ ✓ src/app.test.js > app > unknown route returns 404 JSON 4ms
+ ✓ src/models/EvidenceReel.test.js > seedReels > inserts the sample reels into an empty collection 26ms
+ ✓ src/models/EvidenceReel.test.js > seedReels > does nothing when reels already exist 7ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 401 without a token and writes nothing 40ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 401 for a rejected token and writes nothing 6ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > creates the message with sender taken from the token, not the body 12ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 400 for an unknown room 3ms
+ ✓ src/routes/messages.test.js > POST /api/v2/rooms/:roomId/messages > returns 400 for empty text 5ms
+ ✓ src/routes/messages.test.js > GET /api/v2/rooms/:roomId/messages > returns the latest 50 messages of that room, oldest first 15ms
+ ✓ src/routes/messages.test.js > GET /api/v2/rooms/:roomId/messages > returns 400 for an unknown room 2ms
+ ✓ src/routes/reels.test.js > GET /api/v2/reels > returns all reels, newest first 52ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > increments endorsements by 1 and returns the updated reel 8ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > returns 404 for a reel that does not exist 4ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > returns 400 for an invalid id 3ms
+ ✓ src/routes/reels.test.js > PATCH /api/v2/reels/:id/endorse > is atomic: 50 concurrent requests add exactly 50 91ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > pushes each insert to room-<roomId> as new-message with a string _id 495ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > ignores updates and deletes 512ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > closes a failed stream and opens a new one after retryMs 952ms
+ ✓ src/realtime/changeStream.test.js > watchMessages > a failing Pusher call is logged and does not stop the stream 481ms
+ Test Files  7 passed (7)
+      Tests  34 passed (34)
+   Duration  3.70s (tests 62%, import 36%, transform 1%)
+
+## client: npx vitest run --reporter=verbose
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has 20 clips with unique _id 3ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > every clip matches the Clip contract 3ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > has clips for both players 0ms
+ ✓ src/ex0-split-context/evidence.test.js > evidence.json > is the initial evidenceList of the app state 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > TOGGLE_THEME switches dark to light and back 2ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER sets the tag and resets to page 1 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_FILTER with null clears the filter 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > SET_PAGE sets the current page 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > does not mutate the previous state 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > throws on an unknown action 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer > initial state matches the contract 1ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > starts in community-appeal with no messages 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_ROOM switches room and clears the old messages 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_ROOM to the same room keeps state unchanged 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > SET_MESSAGES replaces the list 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE adds to the end 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE ignores a duplicate _id (POST response and Pusher event) 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > APPEND_MESSAGE ignores a message from another room 0ms
+ ✓ src/ex0-split-context/appReducer.test.js > appReducer: chat (Ex 2) > chat actions do not mutate the previous state 1ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > opens one socket and subscribes to room-<roomId> 15ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > keeps a single socket while 20 messages arrive and dispatches each one 5ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > switching room tears down unbind_all → unsubscribe → disconnect, then opens the new room 3ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > unmount tears down the socket 2ms
+ ✓ src/ex2-realtime/useRealtimeRoom.test.jsx > useRealtimeRoom > reports the Pusher connection state 3ms
+ ✓ src/ex2-realtime/useAuthUser.test.jsx > useAuthUser > is undefined while Firebase is still checking, then follows the auth state 23ms
+ ✓ src/ex2-realtime/useAuthUser.test.jsx > useAuthUser > unsubscribes the auth listener on unmount 3ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > shows the first 6 clips and the page count 97ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > toggles <html data-theme> on click 100ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > provides state and dispatch 107ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > syncs theme to <html data-theme> 60ms
+ ✓ src/ex0-split-context/AppProvider.test.jsx > AppProvider > hooks throw outside the provider 8ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > loads the history of the active room into the live region 72ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > locks the composer and offers Google sign-in when signed out 20ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > observes its container with threshold 0.75 23ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > plays when it enters the viewport and pauses when it leaves 6ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > disconnects the observer on unmount 4ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > falls back to muted when autoplay is blocked 6ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > play button reflects playback with aria-pressed 41ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > loads reels from GET /api/v2/reels 70ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > is a real button with both labels in the DOM (CSS hides the wrong one) 4ms
+ ✓ src/ex0-split-context/ThemeToggle.test.jsx > ThemeToggle > renders and dispatches with only the dispatch context 55ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > shows the endorsement count and calls onEndorse with the reel id 38ms
+ ✓ src/ex1-reels/ReelCard.test.jsx > ReelCard > shows telemetry in the ticker; the loop copy is hidden from screen readers 4ms
+ ✓ src/App.test.jsx > App shell > renders the top-level heading 66ms
+ ✓ src/App.test.jsx > App shell > /ex0 shows the evidence dashboard 16ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > moves to the next page and back 125ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > endorse sends PATCH and shows the count returned by the server 50ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > aborts the request on unmount 2ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > shows an error when the list cannot be loaded 6ms
+ ✓ src/ex1-reels/Ex1Page.test.jsx > Ex1Page > shows an error when endorse fails and keeps the old count 82ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceGrid > last page shows the remainder and disables next 186ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > sends the message with a Bearer ID token and shows it once 292ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > shows messages pushed by Pusher in the live region 5ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > switching room loads that room and listens to it 40ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > filters by player and resets to page 1 109ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > FilterBar > "Tất cả" clears the filter 115ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > shows fps, recoil and a desync status below 55 fps 13ms
+ ✓ src/ex0-split-context/EvidenceGrid.test.jsx > EvidenceCard > labels 59.4+ fps as stable and 55–59.3 as unstable 4ms
+ ✓ src/ex2-realtime/Ex2Page.test.jsx > Ex2Page > shows an alert when sending fails 125ms
+ Test Files  11 passed (11)
+      Tests  59 passed (59)
+   Duration  2.15s (environment 60%, setup 18%, tests 13%, import 8%, transform 1%)
