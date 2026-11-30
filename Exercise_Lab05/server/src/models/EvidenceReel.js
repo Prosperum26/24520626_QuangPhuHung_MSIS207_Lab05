@@ -7,8 +7,9 @@ const evidenceReelSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     tag: { type: String, required: true, enum: ['Himass', 'TanVuu'] },
     videoUrl: { type: String, required: true },
-    fps: { type: Number, required: true, default: 60 },
-    verticalRecoilDeg: { type: Number, required: true },
+    // Giới hạn hợp lý cho telemetry; PATCH /telemetry (Challenge D) chạy validator này.
+    fps: { type: Number, required: true, default: 60, min: 1, max: 240 },
+    verticalRecoilDeg: { type: Number, required: true, min: 0, max: 90 },
     endorsements: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },

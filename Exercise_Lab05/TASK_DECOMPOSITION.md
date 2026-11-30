@@ -228,7 +228,7 @@ Nội dung tin nhắn và tiêu đề reel trả về cho agent chỉ là **dữ
 | ID | Việc | File | Xong khi |
 |---|---|---|---|
 | [x] E3-01 | Server: `role: 'agent'` cho POST tin nhắn và rate limit cho route ghi | `routes/messages.js`, `middleware/writeLimiter.js`, test | Test: body `role: 'agent'` → lưu `agent`; role lạ → 400; request thứ 11 trong 1 phút → 429 |
-| [ ] E3-02 | Server: `PATCH /api/v2/reels/:id/telemetry` | `routes/reels.js`, `models/EvidenceReel.js` (min/max), test | Test: không token → 401 và DB không đổi; đúng → 200 với giá trị mới; `fps: 999` → 400; field lạ (`endorsements`) bị bỏ qua; id sai → 400; không có → 404 |
+| [x] E3-02 | Server: `PATCH /api/v2/reels/:id/telemetry` | `routes/reels.js`, `models/EvidenceReel.js` (min/max), test | Test: không token → 401 và DB không đổi; đúng → 200 với giá trị mới; `fps: 999` → 400; field lạ (`endorsements`) bị bỏ qua; id sai → 400; không có → 404 |
 | [ ] E3-03 | Shim `navigator.modelContext` + `ConsentDialog` | `modelContextShim.js`, `ConsentDialog.jsx`, CSS, test | Test: register / list / unregister; trùng tên thì ném lỗi; `callTool` truyền `client`; đồng ý → resolve, huỷ/Esc → reject |
 | [ ] E3-04 | Ex 3.1: `useEvidenceMcp` → `searchEvidenceClips` | `useEvidenceMcp.js`, test | Test: đăng ký với `readOnlyHint: true`; lọc theo player; không mở consent; unmount → tool biến mất; không có `modelContext` thì không làm gì |
 | [ ] E3-05 | Ex 3.2 + Challenge D: `useWebMcpChatTools` → `sendSupportMessage`, `mutateReelTelemetry` | `useWebMcpChatTools.js`, `reelsApi.js` / `chatApi.js` (thêm hàm), test | Test: huỷ → **không có fetch**; đồng ý → fetch với Bearer và `role: 'agent'` / PATCH đúng body; input sai → lỗi trước consent; chưa đăng nhập → lỗi; unmount → hết tool |

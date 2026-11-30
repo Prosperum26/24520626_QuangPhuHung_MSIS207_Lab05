@@ -30,7 +30,7 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
-    if (err.name === 'ValidationError') return res.status(400).json({ error: err.message });
+    if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ error: err.message });
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });
   });
