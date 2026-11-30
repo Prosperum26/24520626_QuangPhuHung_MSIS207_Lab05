@@ -52,6 +52,9 @@ a {
 
 /* Khung app chung: thanh điều hướng giữa các exercise. */
 .app-header {
+  position: relative;
+  z-index: 2; /* nằm trên feed reels (position: fixed) ở Ex 1 */
+  background: var(--bg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

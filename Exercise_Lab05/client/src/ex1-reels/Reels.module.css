@@ -1,5 +1,9 @@
-/* Slide 24: feed dọc 100dvh, snap từng reel, cuộn quán tính native. */
+/* Slide 24: feed dọc 100dvh, snap từng reel, cuộn quán tính native.
+   fixed + inset 0: feed phủ đúng một màn hình, header của app nằm đè lên trên (xem index.css),
+   nên phần tên clip và ticker ở đáy reel không bị đẩy ra ngoài màn hình. */
 .feed {
+  position: fixed;
+  inset: 0;
   height: 100dvh;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
