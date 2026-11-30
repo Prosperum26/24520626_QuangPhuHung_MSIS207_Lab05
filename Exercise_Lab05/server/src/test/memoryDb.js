@@ -1,0 +1,20 @@
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+
+// MongoDB trong bộ nhớ cho test: không đụng container thật, mỗi file test một instance.
+let server;
+
+export async function connectMemoryDb() {
+  server = await MongoMemoryServer.create();
+  await mongoose.connect(server.getUri());
+}
+
+export async function clearMemoryDb() {
+  const { collections } = mongoose.connection;
+  await Promise.all(Object.values(collections).map((c) => c.deleteMany({})));
+}
+
+export async function closeMemoryDb() {
+  await mongoose.disconnect();
+  await server?.stop();
+}
