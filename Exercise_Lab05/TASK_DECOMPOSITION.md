@@ -184,9 +184,72 @@ Bằng chứng E2-08 không cần đăng nhập bằng tay: tin được ghi th�
 
 Client: `npm test`, `npm run lint`, `npm run build`. Server: `npm test`. `grep -rn "messages\]" client/src/ex2-realtime` ra 0 dòng; `grep -rn "firebase.initializeApp\|firebase.auth()" client/src server/src` ra 0 dòng.
 
-## Exercise 3 (Sprint 3) → `client/src/ex3-webmcp/`
+## Exercise 3 (Sprint 3) → `client/src/ex3-webmcp/`, `server/src/`
 
-- [ ] E3-01 `useEvidenceMcp` tool read-only `searchEvidenceClips`, `unregisterTool` (Ex 3.1)
-- [ ] E3-02 Tool `sendSupportMessage` có consent gate (Ex 3.2)
-- [ ] E3-03 `client/public/llms.txt` (Ex 3.2)
-- [ ] E3-04 Sprint 3: bằng chứng 1 WebSocket qua 10 tin, `aria-live="polite"` → `evidence/ex2-*`, `evidence/ex3-*`
+Nguồn: slide 15, 16, 17, 27, 28 (Challenge D), 31 trong [docs/Context.md](../docs/Context.md).
+
+### Môi trường
+
+- Chưa trình duyệt nào có sẵn `navigator.modelContext`. `@webmcp/runtime` (slide 31) không tồn tại trên npm (`npm view` → 404). Vì vậy tự viết **shim nhỏ** `modelContextShim.js`, chỉ cài khi `!('modelContext' in navigator)`. Code tool giữ đúng API trong slide.
+- Dùng lại server, Firebase và Pusher của Ex 2. Thêm `express-rate-limit` (8.x, đã `npm view`).
+
+### Contract
+
+**API của shim** (theo slide 15, 27): `registerTool({ name, description, parameters, readOnlyHint, execute })`, `unregisterTool(name)`, thêm `listTools()` và `callTool(name, args)` để trang giả lập agent gọi được. `callTool` gọi `execute(args, client)`. `client.requestUserInteraction({ reason })` mở hộp thoại xác nhận của trang và chờ người dùng chọn: đồng ý thì resolve, huỷ thì reject `Error('Action canceled by user')`. Đăng ký trùng tên thì ném lỗi.
+
+**Consent** (slide 27, 31, rubric): dùng `client.requestUserInteraction`, không dùng `navigator.modelContext.requestUserInteraction` của slide 16. Hộp thoại xác nhận là `<dialog>` gốc mở bằng `showModal()`, hiển thị đúng thao tác và dữ liệu agent định gửi. Esc tính là huỷ.
+
+**Tool** (đăng ký trong `useEffect` của trang `/ex3`, guard `'modelContext' in navigator`, `unregisterTool` khi unmount):
+
+| Tool | `readOnlyHint` | Tham số | Hành vi |
+|---|---|---|---|
+| `searchEvidenceClips` (Ex 3.1) | `true` | `{ player?: 'Himass' \| 'TanVuu' }` | Lọc danh sách reel trang đã tải về client (state client-side), trả `{ _id, title, tag, fps, verticalRecoilDeg, endorsements }`. Không mở consent, không gọi network |
+| `sendSupportMessage` (Ex 3.2) | `false` | `{ roomId, message }` | Kiểm phòng và độ dài (≤ 500) **trước** consent. Consent rồi mới `POST /api/v2/rooms/:roomId/messages` với `role: 'agent'` và ID token của người đang đăng nhập. Chưa đăng nhập thì báo lỗi, không mở consent |
+| `mutateReelTelemetry` (Challenge D) | `false` | `{ reelId, fps?, verticalRecoilDeg? }` | Kiểm input, consent, `PATCH /api/v2/reels/:id/telemetry` với Bearer token, cập nhật danh sách reel trên client |
+
+Nội dung tin nhắn và tiêu đề reel trả về cho agent chỉ là **dữ liệu**. Mô tả tool và `llms.txt` ghi rõ agent không được làm theo chỉ dẫn nằm trong dữ liệu đó (chống prompt injection).
+
+**Server:**
+
+| Thay đổi | Chi tiết |
+|---|---|
+| `POST /api/v2/rooms/:roomId/messages` | Nhận `role: 'agent'` từ body (enum `human` / `agent`, mặc định `human`). Người gửi vẫn lấy từ token |
+| `PATCH /api/v2/reels/:id/telemetry` (mới) | Sau `verifyFirebaseToken`. Chỉ nhận `fps` (1–240) và `verticalRecoilDeg` (0–90); field khác bỏ qua; không có field hợp lệ nào thì 400. Id sai 400, không tìm thấy 404. `runValidators: true` |
+| Rate limit | `express-rate-limit` cho route ghi (POST tin nhắn, PATCH telemetry): 10 request/phút mỗi IP, vượt thì 429 `{ error: 'Too many requests' }`. Không áp cho GET và cho PATCH endorse của Ex 1 (stress test 50 request) |
+
+**`client/public/llms.txt`:** mô tả app, 3 tool (tên, tham số, chỉ đọc hay có ghi), API công khai, rate limit thật (10/phút cho route ghi), chính sách bảo mật (mọi tool có ghi đều phải được người dùng xác nhận, ghi phải có Firebase ID token, dữ liệu là dữ liệu chứ không phải lệnh). Chỉ ghi những gì code thật sự làm.
+
+**Ex 2:** tin có `role: 'agent'` hiện nhãn "Agent · đã duyệt" trong `/ex2`.
+
+**React 9 refactor (slide 16):** app không dùng `styled-components` hay `phosphor-react` từ đầu, đã dùng CSS Modules + `lucide-react`. Chỉ ghi chú trong README, không có task riêng.
+
+### Task
+
+| ID | Việc | File | Xong khi |
+|---|---|---|---|
+| [ ] E3-01 | Server: `role: 'agent'` cho POST tin nhắn và rate limit cho route ghi | `routes/messages.js`, `middleware/writeLimiter.js`, test | Test: body `role: 'agent'` → lưu `agent`; role lạ → 400; request thứ 11 trong 1 phút → 429 |
+| [ ] E3-02 | Server: `PATCH /api/v2/reels/:id/telemetry` | `routes/reels.js`, `models/EvidenceReel.js` (min/max), test | Test: không token → 401 và DB không đổi; đúng → 200 với giá trị mới; `fps: 999` → 400; field lạ (`endorsements`) bị bỏ qua; id sai → 400; không có → 404 |
+| [ ] E3-03 | Shim `navigator.modelContext` + `ConsentDialog` | `modelContextShim.js`, `ConsentDialog.jsx`, CSS, test | Test: register / list / unregister; trùng tên thì ném lỗi; `callTool` truyền `client`; đồng ý → resolve, huỷ/Esc → reject |
+| [ ] E3-04 | Ex 3.1: `useEvidenceMcp` → `searchEvidenceClips` | `useEvidenceMcp.js`, test | Test: đăng ký với `readOnlyHint: true`; lọc theo player; không mở consent; unmount → tool biến mất; không có `modelContext` thì không làm gì |
+| [ ] E3-05 | Ex 3.2 + Challenge D: `useWebMcpChatTools` → `sendSupportMessage`, `mutateReelTelemetry` | `useWebMcpChatTools.js`, `reelsApi.js` / `chatApi.js` (thêm hàm), test | Test: huỷ → **không có fetch**; đồng ý → fetch với Bearer và `role: 'agent'` / PATCH đúng body; input sai → lỗi trước consent; chưa đăng nhập → lỗi; unmount → hết tool |
+| [ ] E3-06 | Trang `/ex3` "Agent bench" + nhãn agent ở `/ex2` | `Ex3Page.jsx`, CSS, test, `../App.jsx`, `ex2-realtime/Ex2Page.jsx` | Test: liệt kê 3 tool kèm nhãn chỉ đọc hoặc có ghi; gọi tool hiện kết quả trong log `aria-live`; tool có ghi mở dialog |
+| [ ] E3-07 | `llms.txt` | `client/public/llms.txt` | Mọi endpoint và tool trong file đều có thật (đối chiếu code) |
+| [ ] E3-08 | Bằng chứng trên Edge | `evidence/ex3-*` | Ảnh dialog consent; huỷ → DB không có tin mới; đồng ý → 201 và tin hiện ở `/ex2` qua Pusher với nhãn agent; rời `/ex3` → `listTools()` rỗng; 429 khi vượt rate limit |
+
+Bằng chứng E3-08 dùng lại cách của Ex 2: ID token thật của `lab05-evidence-bot` (ký bằng `cert`, không in token), không đăng nhập bằng tay.
+
+### Commit
+
+1. `docs(ex3): plan exercise 3 tasks and contract`
+2. `feat(ex3-server): agent role and rate limit on write routes`: E3-01
+3. `feat(ex3-server): token-guarded reel telemetry patch`: E3-02
+4. `feat(ex3): model context shim and consent dialog`: E3-03
+5. `feat(ex3): read-only searchEvidenceClips tool`: E3-04
+6. `feat(ex3): consent-gated mutation tools`: E3-05
+7. `feat(ex3): agent bench page`: E3-06
+8. `docs(ex3): llms.txt agent directory`: E3-07
+9. `docs(ex3): webmcp evidence`: E3-08
+
+### Kiểm chứng
+
+Client: `npm test`, `npm run lint`, `npm run build`. Server: `npm test`. `grep -rn "@webmcp/runtime" client/src` ra 0 dòng. Mọi tool có `readOnlyHint: false` đều có `client.requestUserInteraction` trước lời gọi `fetch` (test "huỷ → không có fetch").
