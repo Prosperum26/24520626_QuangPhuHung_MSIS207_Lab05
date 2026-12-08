@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import { createReadLimiter } from './middleware/rateLimits.js';
+import { createReadLimiter, createWriteLimiter } from './middleware/rateLimits.js';
+import { appealsRouter } from './routes/appeals.js';
 import { reelsRouter } from './routes/reels.js';
 import { telemetryRouter } from './routes/telemetry.js';
 
@@ -17,9 +18,12 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
   // HW2: route đọc của agent, giới hạn 100 request/phút (slide 31, llms.txt).
   const readLimiter = createReadLimiter();
   app.get(['/api/v2/reels/:id/telemetry', '/api/v2/reels/:id/ban-timeline'], readLimiter);
+  // Route ghi appeal: 10 request/phút, đứng trước token guard.
+  app.post('/api/v2/appeals', createWriteLimiter());
 
   app.use(reelsRouter); // HW1
   app.use(telemetryRouter); // HW2
+  app.use(appealsRouter); // HW2
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' });
