@@ -64,13 +64,14 @@
 
 ## H1: Telemetry Reels → `client/src/features/reels/`, `server/src/models/`, `server/src/routes/reels.js`
 
-- [ ] H1-01 Model `AppealSignature` (unique `{ reelId, voterHash }`), `voterHash = sha256(uid)`
-- [ ] H1-02 Endorse idempotent: insert signature → `$inc`, 409 khi E11000
-- [ ] H1-03 `GET /api/v2/reels` (có `AbortController` ở client)
-- [ ] H1-04 Feed dọc `ReelCard` + IntersectionObserver
-- [ ] H1-05 `RecoilTelemetryHud` (badge NOMINAL/MARGINAL/DESYNC) + marquee
-- [ ] H1-06 Lọc derived theo người chơi và giai đoạn giải
+- [x] H1-01 Model `AppealSignature` (unique `{ reelId, voterHash }`), `voterHash = sha256(uid)`
+- [x] H1-02 Endorse idempotent: insert signature → `$inc`, 409 khi E11000
+- [x] H1-03 `GET /api/v2/reels` (có `AbortController` ở client)
+- [x] H1-04 Feed dọc `ReelCard` + IntersectionObserver
+- [x] H1-05 `RecoilTelemetryHud` (badge NOMINAL/MARGINAL/DESYNC) + marquee
+- [x] H1-06 Lọc derived theo người chơi và giai đoạn giải
 - [ ] H1-07 A11y (`aria-pressed`, key `_id`) + bằng chứng → `evidence/hw1/`
+  - Code và test a11y đã xong (`aria-pressed` ở nút ký/phát/lọc, key `_id`, `role="status"`). Còn chụp bằng chứng khi chạy app thật (cần Mongo + Firebase)
 
 ## H2: Agentic WebMCP Copilot → `client/src/features/agent/`, `client/public/`
 

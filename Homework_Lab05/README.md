@@ -30,12 +30,17 @@ Phần dùng chung (không thuộc riêng homework nào):
 
 ### HW1: Telemetry Reels
 
-| Yêu cầu của đề | Nơi thực hiện |
-|---|---|
-| Feed dọc `100dvh`, scroll-snap, IntersectionObserver, `video.play().catch()` | `features/reels/ReelCard.jsx`, `features/reels/Reels.module.css` |
-| Recoil Telemetry HUD + marquee `@keyframes`, `prefers-reduced-motion` | `features/reels/RecoilTelemetryHud.jsx` |
-| Lọc derived theo người chơi (Himass/TanVuu) và giai đoạn giải, `AbortController` | `features/reels/ReelsPage.jsx` |
-| `AppealSignature` unique index `{ reelId, voterHash }`, endorse idempotent, `$inc`, 409 khi E11000 | `server/src/models/AppealSignature.js`, `server/src/routes/reels.js` |
+Trạng thái: code và test xong (H1-01 đến H1-06); còn chụp bằng chứng chạy thật (H1-07).
+
+| Yêu cầu của đề | Nơi thực hiện | Test |
+|---|---|---|
+| Feed dọc `100dvh`, scroll-snap, IntersectionObserver, `video.play().catch()` | [ReelCard.jsx](client/src/features/reels/ReelCard.jsx), [Reels.module.css](client/src/features/reels/Reels.module.css) | `ReelCard.test.jsx` |
+| Recoil Telemetry HUD (badge NOMINAL ≥ 59.4, MARGINAL ≥ 55, DESYNC < 55) + marquee `@keyframes`, `prefers-reduced-motion` | [RecoilTelemetryHud.jsx](client/src/features/reels/RecoilTelemetryHud.jsx), ticker trong `ReelCard.jsx` | `RecoilTelemetryHud.test.jsx` |
+| Lọc derived theo người chơi (Himass/TanVuu) và giai đoạn giải, `AbortController` | [ReelsPage.jsx](client/src/features/reels/ReelsPage.jsx), `SET_REEL_FILTER` trong [appReducer.js](client/src/context/appReducer.js), [reelsApi.js](client/src/features/reels/reelsApi.js) | `ReelsPage.test.jsx`, `appReducer.test.js` |
+| `AppealSignature` unique `{ reelId, voterHash }`, `voterHash = sha256(uid)` (quyết định D1 trong WBS) | [AppealSignature.js](server/src/models/AppealSignature.js) | `AppealSignature.test.js` |
+| `POST /api/v2/reels/:id/signatures` (alias `PATCH /:id/endorse`): insert chữ ký → `$inc`, 409 khi E11000, 401 khi thiếu token | [routes/reels.js](server/src/routes/reels.js) | `reelsEndorse.test.js` (có test 8 request đồng thời) |
+| `GET /api/v2/reels` mới nhất trước | [routes/reels.js](server/src/routes/reels.js) | `reelsList.test.js` |
+| A11y: `<button>` + `aria-pressed` (ký, phát, lọc), key `_id`, thông báo `role="status"`, target ≥ 44px | `ReelsPage.jsx`, `ReelCard.jsx` | `ReelsPage.test.jsx` |
 
 ### HW2: Agentic WebMCP Copilot
 
