@@ -15,6 +15,11 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
     res.json({ ok: true });
   });
 
+  // HW2: host API không có gì cho crawler; agent đọc llms.txt ở host client.
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+  });
+
   // HW2: route đọc của agent, giới hạn 100 request/phút (slide 31, llms.txt).
   const readLimiter = createReadLimiter();
   app.get(['/api/v2/reels/:id/telemetry', '/api/v2/reels/:id/ban-timeline'], readLimiter);

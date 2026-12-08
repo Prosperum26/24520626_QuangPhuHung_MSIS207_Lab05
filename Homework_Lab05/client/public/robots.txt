@@ -1,4 +1,7 @@
-# BẢN NHÁP, hoàn thiện ở Homework 2
+# Cho phép đọc trang công khai và llms.txt; chặn API và các màn hình thao tác (agent, chat).
 User-agent: *
-Disallow: /api/
 Allow: /llms.txt
+Allow: /reels
+Disallow: /api/
+Disallow: /copilot
+Disallow: /chat
