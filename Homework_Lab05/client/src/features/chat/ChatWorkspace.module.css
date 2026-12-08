@@ -54,15 +54,19 @@
   background: var(--signal);
 }
 
+/* .log là vùng cuộn (role="log"), .logList là danh sách tin bên trong. */
 .log {
+  padding: 1rem 0;
+  overflow-y: auto;
+  max-height: 60dvh;
+}
+.logList {
   list-style: none;
   margin: 0;
-  padding: 1rem 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  overflow-y: auto;
-  max-height: 60dvh;
 }
 .empty { color: var(--ink-muted); }
 

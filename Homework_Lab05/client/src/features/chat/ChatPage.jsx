@@ -128,21 +128,24 @@ export default function ChatPage() {
 
           {loadError && <p role="alert" className={styles.error}>{loadError}</p>}
 
-          <ol ref={logRef} role="log" aria-live="polite" aria-label={`Tin nhắn trong phòng ${room.name}`} className={styles.log}>
-            {messages.length === 0 && !loadError && (
-              <li className={styles.empty}>Phòng chưa có tin nào. Mở đầu cuộc trao đổi bằng một bằng chứng cụ thể.</li>
-            )}
-            {messages.map((msg) => (
-              <li key={msg._id} className={styles.bubble}>
-                <span className={styles.meta}>
-                  <span className={styles.sender}>{msg.senderName}</span>
-                  <time dateTime={msg.createdAt}>{timeFormat.format(new Date(msg.createdAt))}</time>
-                </span>
-                {/* Text hiển thị dạng chuỗi, React tự escape: tin chat không thể chèn HTML. */}
-                <p className={styles.text}>{msg.text}</p>
-              </li>
-            ))}
-          </ol>
+          {/* role="log" đặt trên div bọc ngoài: ARIA không cho role này trên <ol> (Lighthouse aria-allowed-role). */}
+          <div ref={logRef} role="log" aria-live="polite" aria-label={`Tin nhắn trong phòng ${room.name}`} className={styles.log}>
+            <ol className={styles.logList}>
+              {messages.length === 0 && !loadError && (
+                <li className={styles.empty}>Phòng chưa có tin nào. Mở đầu cuộc trao đổi bằng một bằng chứng cụ thể.</li>
+              )}
+              {messages.map((msg) => (
+                <li key={msg._id} className={styles.bubble}>
+                  <span className={styles.meta}>
+                    <span className={styles.sender}>{msg.senderName}</span>
+                    <time dateTime={msg.createdAt}>{timeFormat.format(new Date(msg.createdAt))}</time>
+                  </span>
+                  {/* Text hiển thị dạng chuỗi, React tự escape: tin chat không thể chèn HTML. */}
+                  <p className={styles.text}>{msg.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           <form className={styles.composer} onSubmit={send}>
             <label htmlFor="chat-input" className={styles.srOnly}>Tin nhắn</label>

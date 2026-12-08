@@ -115,17 +115,20 @@ export default function CopilotPage() {
 
         <section aria-labelledby="log-title">
           <h3 id="log-title" className={styles.subheading}>Nhật ký gọi tool</h3>
-          <ol role="log" aria-live="polite" className={styles.log}>
-            {log.length === 0 && <li className={styles.note}>Chưa gọi tool nào.</li>}
-            {log.map((entry) => (
-              <li key={entry.id} className={styles.entry} data-ok={entry.ok}>
-                <span className={styles.entryHead}>
-                  <code>{entry.tool}</code> {entry.ok ? 'thành công' : 'bị từ chối'}
-                </span>
-                <pre>{entry.text}</pre>
-              </li>
-            ))}
-          </ol>
+          {/* role="log" đặt trên div bọc ngoài: ARIA không cho role này trên <ol> (Lighthouse aria-allowed-role). */}
+          <div role="log" aria-live="polite" aria-labelledby="log-title">
+            <ol className={styles.log}>
+              {log.length === 0 && <li className={styles.note}>Chưa gọi tool nào.</li>}
+              {log.map((entry) => (
+                <li key={entry.id} className={styles.entry} data-ok={entry.ok}>
+                  <span className={styles.entryHead}>
+                    <code>{entry.tool}</code> {entry.ok ? 'thành công' : 'bị từ chối'}
+                  </span>
+                  <pre>{entry.text}</pre>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         <section aria-label="Nháp kháng nghị đang chờ duyệt">
