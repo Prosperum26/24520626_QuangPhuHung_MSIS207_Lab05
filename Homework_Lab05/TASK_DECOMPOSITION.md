@@ -1,17 +1,70 @@
 # WBS — Homework Lab 05
 
 > Một app chung, task chia theo homework. Mỗi task ghi rõ folder để thầy đối chiếu với [README.md](README.md).
+> Quy trình giống Exercise: contract trước, test đỏ trước, mỗi task một commit.
 
-## H0: Nền dùng chung → `client/src/context/`, `client/src/lib/`, `server/src/`
+## Quyết định đã chốt
+
+| # | Vấn đề | Chốt | Lý do |
+|---|---|---|---|
+| D1 | `voterHash` (slide 30 ghi `sha256(ip + uid)`) | `sha256(uid)` | Sau proxy của Render, IP thay đổi theo request, nên cùng một người có thể ký nhiều lần. Dùng uid thì mỗi tài khoản Google chỉ ký được một lần |
+| D2 | `draftCommunityAppeal` lưu ở đâu | Collection `Appeal`, `status: 'staged'`, hiển thị ở `/copilot` | "Stage" nghĩa là lưu nháp chờ người duyệt, không đăng thẳng vào chat |
+| D3 | Deploy | MongoDB Atlas M0 + Render (API) + Firebase Hosting (client). Người dùng tự tạo service, agent chuẩn bị config | Secret không đi qua phiên AI |
+| D4 | Giao diện | "Esports broadcast": nền tối, thanh scorebug trên cùng, chữ số tabular, accent đỏ/vàng kiểu lower-third | Khác giao diện các lab trước |
+
+## Contract dùng chung
+
+**Client state (`client/src/context/appReducer.js`).** H0 chỉ làm phần `theme`. Mỗi homework bổ sung phần của mình vào cùng reducer:
+
+| Khóa | Kiểu | Thêm ở | Action |
+|---|---|---|---|
+| `theme` | `'dark' \| 'light'` | H0-02 | `TOGGLE_THEME` |
+| `reelFilter` | `{ player: null \| 'Himass' \| 'TanVuu', stage: null \| Stage }` | H1-06 | `SET_REEL_FILTER` |
+| `activeRoom`, `messages` | như Exercise 2 | H3-04 | `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` |
+
+**Model `EvidenceReel` (H0-04).**
+
+```js
+{ title, player: 'Himass'|'TanVuu', stage: 'Qualifier'|'Group Stage'|'Grand Final',
+  videoUrl, recordedAt: Date,
+  telemetry: { fps (1..240), verticalRecoilDeg (0..90), syncOffsetMs (>= 0) },
+  endorsements: Number (>= 0) }
+```
+
+**Mốc ban (H0-04).** Đây là hằng số trong `server/src/data/caseTimeline.js`, không lưu thành collection. Mỗi mục có dạng `{ player, bannedAt, source, reason }`, ngày ban là 23/09/2026 (slide 19). Dữ liệu này mô phỏng theo đề, không phải log thật.
+
+**API (chi tiết hoá ở từng homework):**
+
+| Method + path | Auth | Kết quả | Task |
+|---|---|---|---|
+| `GET /api/v2/reels` | không | mảng reel, mới nhất trước | H1-03 |
+| `POST /api/v2/reels/:id/signatures` (+ alias `PATCH /:id/endorse`) | Bearer | 201 `{ endorsements }`, 409 nếu đã ký, 404 nếu không có reel | H1-02 |
+| `GET /api/v2/reels/:id/telemetry` | không | `{ reelId, telemetry, badge }` | H2-02 |
+| `GET /api/v2/reels/:id/ban-timeline` | không | `{ recordedAt, bannedAt, deltaMs, ... }` | H2-02 |
+| `POST /api/v2/appeals`, `GET /api/v2/appeals` | Bearer khi ghi | `Appeal` có `status: 'staged'` | H2-03 |
+| `GET/POST /api/rooms/:roomId/messages` | Bearer khi ghi | như Exercise 2 | H3-01 |
+
+**Auth.** Client lấy Firebase ID token rồi gửi qua header `Authorization: Bearer <token>`. Server chạy `verifyFirebaseToken`, trả 401 `Missing token` hoặc 401 `Unauthorized`, và đặt `req.user`. HW1 cũng cần auth (`voterHash` lấy từ uid), nên phần này nằm ở H0.
+
+## H0: Nền dùng chung → `client/src/context/`, `client/src/lib/`, `client/src/shell/`, `server/src/`
 
 - [x] H0-01 Scaffold client/server, smoke test
-- [ ] H0-02 `AppProvider` + `appReducer` (Split Context)
-- [ ] H0-03 `db.js` kết nối Mongoose, test với `mongodb-memory-server` replica set
-- [ ] H0-04 Seed dữ liệu case (timeline ban 23/09/2026, telemetry)
+- [ ] H0-02 `appReducer` (thuần) + `AppProvider` Split Context, sync `data-theme` lên `<html>`
+  - Test: toggle theme, không mutate, action lạ thì throw, hook dùng ngoài provider thì throw
+- [ ] H0-03 `server/src/db.js` `connectDb(uri)` + helper test `test/memoryDb.js` (replica set trong bộ nhớ); `server.js` dùng `connectDb`
+  - Test: kết nối được, `readyState === 1`; thiếu URI thì throw
+- [ ] H0-04 Model `EvidenceReel` + `data/caseTimeline.js` (reel mẫu + mốc ban 23/09/2026) + `npm run seed`; copy 4 clip vào `client/public/reels/`
+  - Test: validator (player/stage enum, giới hạn telemetry); seed chỉ chạy khi collection rỗng
+- [ ] H0-05 Auth server: `firebaseAdmin.js` (modular v14, khởi tạo lười) + `middleware/verifyFirebaseToken.js`
+  - Test: thiếu header → 401 `Missing token`; token sai → 401 `Unauthorized`; đúng → `req.user`
+- [ ] H0-06 Auth client và API: `lib/firebase.js` (khi thiếu key thì `auth = null`), `lib/useAuthUser.js`, `lib/api.js` (`apiFetch` có `signal` và token)
+  - Test: `useAuthUser` khi không có auth; `apiFetch` gắn header Bearer, ném lỗi khi `!res.ok`
+- [ ] H0-07 App shell "broadcast": `shell/AppShell.jsx` (scorebug header, nav 3 homework, nút theme, nút đăng nhập), token màu ở `index.css`; `main.jsx` bọc `AppProvider`
+  - Test: có heading, có 3 link nav, nút theme có `aria-pressed` và đổi được theme
 
 ## H1: Telemetry Reels → `client/src/features/reels/`, `server/src/models/`, `server/src/routes/reels.js`
 
-- [ ] H1-01 Model `EvidenceReel`, `AppealSignature` (unique `{ reelId, voterHash }`)
+- [ ] H1-01 Model `AppealSignature` (unique `{ reelId, voterHash }`), `voterHash = sha256(uid)`
 - [ ] H1-02 Endorse idempotent: insert signature → `$inc`, 409 khi E11000
 - [ ] H1-03 `GET /api/v2/reels` (có `AbortController` ở client)
 - [ ] H1-04 Feed dọc `ReelCard` + IntersectionObserver
@@ -23,16 +76,16 @@
 
 - [ ] H2-01 Shim/mock `navigator.modelContext` cho test và demo
 - [ ] H2-02 `queryEvidenceTelemetry`, `compareBanTimeline` (read-only)
-- [ ] H2-03 `draftCommunityAppeal` + Zod + consent gate
+- [ ] H2-03 `draftCommunityAppeal` + Zod + consent gate, model `Appeal`
 - [ ] H2-04 `useEvidenceMcp` đăng ký/hủy đăng ký, guard feature
 - [ ] H2-05 Sanitize input từ chat, ranh giới prompt-injection
 - [ ] H2-06 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
 
-## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`, `server/src/middleware/`
+## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`
 
 - [ ] H3-01 Model `Message`, route chat qua `verifyFirebaseToken` (401)
 - [ ] H3-02 Change Streams theo phòng → Pusher, phục hồi lỗi
-- [ ] H3-03 Firebase v10 Google sign-in
+- [ ] H3-03 Nút đăng nhập Google trong phòng chat (dùng lại `lib/firebase.js`)
 - [ ] H3-04 `useRealtimeRoom` + 2 phòng
 - [ ] H3-05 Drawer `@container` 600px, WCAG 2.2 AA, Lighthouse ≥ 95
-- [ ] H3-06 Deploy full-stack, ghi URL vào README; bằng chứng 1 WS qua 20 tin → `evidence/hw3/`
+- [ ] H3-06 Deploy full-stack (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin → `evidence/hw3/`
