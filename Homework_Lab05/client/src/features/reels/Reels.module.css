@@ -1,0 +1,180 @@
+/* HW1: rail điều khiển bên trái, feed handcam bên phải. Overlay trên video dùng màu cố định
+   (video luôn tối) nên không đổi theo theme. */
+.page {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rail {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border-top: 4px solid var(--bug);
+}
+.railTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.railNote { margin: 0; color: var(--ink-muted); font-size: 0.925rem; }
+
+.filterGroup { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.filterLabel {
+  flex-basis: 100%;
+  font-family: var(--font-display);
+  color: var(--ink-muted);
+}
+.chip {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--bug);
+  border-color: var(--bug);
+  color: var(--on-bug);
+  font-weight: 600;
+}
+.total { margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
+.notice { margin: 0; min-height: 1.5em; font-size: 0.925rem; }
+
+/* Slide 19/24: feed dọc 100dvh, snap từng clip, cuộn quán tính native. */
+.feed {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  background: #05070f;
+}
+.empty { margin: 0; padding: 2rem; color: #eef1f8; }
+
+/* Mỗi clip cao đúng khung feed, giữ tỉ lệ dọc 9:16 ở giữa trên màn hình rộng. */
+.reel {
+  position: relative;
+  width: min(100%, calc(100dvh * 9 / 16));
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+  color: #eef1f8;
+}
+/* Zero CLS: video lấp đầy khung, cắt mép thay vì méo hình. */
+.video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---- HUD telemetry góc trên, kiểu bảng số liệu trên sóng ---- */
+.hud {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: stretch;
+  background: rgb(16 22 43 / 0.88);
+  border-left: 4px solid #ffc53d;
+  font-family: var(--font-display);
+}
+.badge {
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge[data-state='NOMINAL'] { background: #3dd68c; color: #10162b; }
+.badge[data-state='MARGINAL'] { background: #ffc53d; color: #10162b; }
+.badge[data-state='DESYNC'] { background: #c62a2f; color: #fff; }
+.readout { display: flex; margin: 0; }
+.readout div { padding: 0.3rem 0.6rem; border-left: 1px solid rgb(255 255 255 / 0.15); }
+.readout dt { font-size: 0.75rem; color: #a3adc7; }
+.readout dd { margin: 0; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+
+/* ---- Nút bên phải ---- */
+.actions {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 9.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.action {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0.4rem;
+  background: rgb(16 22 43 / 0.75);
+  color: #eef1f8;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.action[aria-pressed='true'] { background: #ffc53d; border-color: #ffc53d; color: #10162b; }
+.count { font-size: 0.85rem; font-weight: 600; }
+
+/* ---- Lower-third: tên người chơi, tiêu đề, ticker ---- */
+.lowerThird {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.9rem 1rem 1rem;
+  background: rgb(16 22 43 / 0.9);
+  border-top: 3px solid #ffc53d;
+}
+.player {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0 0.45rem;
+  background: #ffc53d;
+  color: #10162b;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.title { margin: 0 0 0.6rem; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; }
+
+/* Marquee @keyframes chạy trên compositor (translate3d), không dùng react-ticker. */
+.ticker {
+  overflow: hidden;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  color: #c9d0e2;
+  font-size: 0.875rem;
+  white-space: pre;
+}
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  animation: marquee 16s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickerTrack { animation: none; }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Màn hình hẹp: rail thành dải lọc phía trên feed. */
+@media (max-width: 760px) {
+  .page { grid-template-columns: 1fr; gap: 1rem; }
+  .rail { position: static; }
+  .railNote { display: none; }
+}
