@@ -41,7 +41,7 @@
 | `POST /api/v2/reels/:id/signatures` (+ alias `PATCH /:id/endorse`) | Bearer | 201 `{ endorsements }`, 409 nếu đã ký, 404 nếu không có reel | H1-02 |
 | `GET /api/v2/reels/:id/telemetry` | không | `{ reelId, telemetry, badge }` | H2-02 |
 | `GET /api/v2/reels/:id/ban-timeline` | không | `{ recordedAt, bannedAt, deltaMs, ... }` | H2-02 |
-| `POST /api/v2/appeals`, `GET /api/v2/appeals` | Bearer khi ghi | `Appeal` có `status: 'staged'` | H2-03 |
+| `POST /api/v2/appeals`, `GET /api/v2/appeals` | Bearer khi ghi | `Appeal` có `status: 'staged'` | H2-04 |
 | `GET/POST /api/rooms/:roomId/messages` | Bearer khi ghi | như Exercise 2 | H3-01 |
 
 **Auth.** Client lấy Firebase ID token rồi gửi qua header `Authorization: Bearer <token>`. Server chạy `verifyFirebaseToken`, trả 401 `Missing token` hoặc 401 `Unauthorized`, và đặt `req.user`. HW1 cũng cần auth (`voterHash` lấy từ uid), nên phần này nằm ở H0.
