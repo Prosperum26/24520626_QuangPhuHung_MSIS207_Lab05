@@ -16,9 +16,13 @@ Phần dùng chung (không thuộc riêng homework nào):
 
 | Phần | Vị trí | Dùng bởi |
 |---|---|---|
-| Split Context + pure reducer | `client/src/context/` (`AppProvider.jsx`, `appReducer.js`) | HW1, HW2, HW3 |
-| Firebase v10 modular, API client | `client/src/lib/` (`firebase.js`, `api.js`) | HW2, HW3 |
-| Kết nối DB, Pusher server | `server/src/db.js`, `server/src/realtime/pusher.js` | HW1, HW3 |
+| Split Context + pure reducer (H0-02) | [client/src/context/](client/src/context/) (`AppProvider.jsx`, `appReducer.js`) | HW1, HW2, HW3 |
+| Firebase modular, `useAuthUser`, `apiFetch` (H0-06) | [client/src/lib/](client/src/lib/) (`firebase.js`, `useAuthUser.js`, `api.js`) | HW1, HW2, HW3 |
+| App shell "broadcast": scorebug, nav, theme, đăng nhập (H0-07) | [client/src/shell/](client/src/shell/) | HW1, HW2, HW3 |
+| Kết nối DB (H0-03) | [server/src/db.js](server/src/db.js), helper test [server/src/test/memoryDb.js](server/src/test/memoryDb.js) | HW1, HW2, HW3 |
+| Model `EvidenceReel` + dữ liệu case mô phỏng + seed (H0-04) | [server/src/models/EvidenceReel.js](server/src/models/EvidenceReel.js), [server/src/data/caseTimeline.js](server/src/data/caseTimeline.js), [server/src/seed.js](server/src/seed.js) | HW1, HW2 |
+| Firebase Admin + `verifyFirebaseToken` 401 (H0-05) | [server/src/firebaseAdmin.js](server/src/firebaseAdmin.js), [server/src/middleware/verifyFirebaseToken.js](server/src/middleware/verifyFirebaseToken.js) | HW1, HW2, HW3 |
+| Pusher server | `server/src/realtime/pusher.js` | HW3 |
 
 > Đường dẫn file trong bảng là kế hoạch; file nào chưa có nghĩa là task đó chưa làm. Trạng thái thật nằm ở [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
 
@@ -64,7 +68,7 @@ docker compose up -d
 cd Homework_Lab05
 cp .env.example .env        # điền khóa Pusher và Firebase
 
-cd server && npm install && npm run dev   # http://localhost:3001
+cd server && npm install && npm run seed && npm run dev   # http://localhost:3001
 cd ../client && npm install && npm run dev # http://localhost:5173
 ```
 

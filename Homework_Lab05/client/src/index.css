@@ -1,16 +1,34 @@
+/* Token "esports broadcast" (D4). Contrast chữ/nền đều >= 4.5:1 ở cả hai theme. */
 :root {
-  color-scheme: light dark;
-  --bg: #0b1220;
-  --fg: #f8fafc;
-  --accent: #38bdf8;
-  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+  --field: #10162b;      /* nền sân khấu */
+  --panel: #1b2440;      /* khối đồ hoạ */
+  --line: #2c3760;
+  --ink: #eef1f8;        /* chữ chính */
+  --ink-muted: #a3adc7;
+  --bug: #ffc53d;        /* vàng scorebug */
+  --on-bug: #10162b;
+  --signal: #e5484d;     /* đỏ LIVE / DESYNC */
+  --focus: #7cc4ff;
+  --font-display: Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+  --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 :root[data-theme='light'] {
-  --bg: #f8fafc;
-  --fg: #0b1220;
-  --accent: #0369a1;
+  color-scheme: light;
+  --field: #eef1f7;
+  --panel: #ffffff;
+  --line: #cdd4e4;
+  --ink: #121a33;
+  --ink-muted: #4a5573;
+  --focus: #0b5cad;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg); }
-a { color: var(--accent); }
-button, a { min-height: 44px; min-width: 44px; }
+body { margin: 0; min-height: 100dvh; background: var(--field); color: var(--ink); line-height: 1.5; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

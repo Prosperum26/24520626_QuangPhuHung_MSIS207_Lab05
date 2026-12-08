@@ -49,17 +49,17 @@
 ## H0: Nền dùng chung → `client/src/context/`, `client/src/lib/`, `client/src/shell/`, `server/src/`
 
 - [x] H0-01 Scaffold client/server, smoke test
-- [ ] H0-02 `appReducer` (thuần) + `AppProvider` Split Context, sync `data-theme` lên `<html>`
+- [x] H0-02 `appReducer` (thuần) + `AppProvider` Split Context, sync `data-theme` lên `<html>`
   - Test: toggle theme, không mutate, action lạ thì throw, hook dùng ngoài provider thì throw
-- [ ] H0-03 `server/src/db.js` `connectDb(uri)` + helper test `test/memoryDb.js` (replica set trong bộ nhớ); `server.js` dùng `connectDb`
+- [x] H0-03 `server/src/db.js` `connectDb(uri)` + helper test `test/memoryDb.js` (replica set trong bộ nhớ); `server.js` dùng `connectDb`
   - Test: kết nối được, `readyState === 1`; thiếu URI thì throw
-- [ ] H0-04 Model `EvidenceReel` + `data/caseTimeline.js` (reel mẫu + mốc ban 23/09/2026) + `npm run seed`; copy 4 clip vào `client/public/reels/`
+- [x] H0-04 Model `EvidenceReel` + `data/caseTimeline.js` (reel mẫu + mốc ban 23/09/2026) + `npm run seed`; copy 4 clip vào `client/public/reels/`
   - Test: validator (player/stage enum, giới hạn telemetry); seed chỉ chạy khi collection rỗng
-- [ ] H0-05 Auth server: `firebaseAdmin.js` (modular v14, khởi tạo lười) + `middleware/verifyFirebaseToken.js`
+- [x] H0-05 Auth server: `firebaseAdmin.js` (modular v14, khởi tạo lười) + `middleware/verifyFirebaseToken.js`
   - Test: thiếu header → 401 `Missing token`; token sai → 401 `Unauthorized`; đúng → `req.user`
-- [ ] H0-06 Auth client và API: `lib/firebase.js` (khi thiếu key thì `auth = null`), `lib/useAuthUser.js`, `lib/api.js` (`apiFetch` có `signal` và token)
+- [x] H0-06 Auth client và API: `lib/firebase.js` (khi thiếu key thì `auth = null`), `lib/useAuthUser.js`, `lib/api.js` (`apiFetch` có `signal` và token)
   - Test: `useAuthUser` khi không có auth; `apiFetch` gắn header Bearer, ném lỗi khi `!res.ok`
-- [ ] H0-07 App shell "broadcast": `shell/AppShell.jsx` (scorebug header, nav 3 homework, nút theme, nút đăng nhập), token màu ở `index.css`; `main.jsx` bọc `AppProvider`
+- [x] H0-07 App shell "broadcast": `shell/AppShell.jsx` (scorebug header, nav 3 homework, nút theme, nút đăng nhập), token màu ở `index.css`; `main.jsx` bọc `AppProvider`
   - Test: có heading, có 3 link nav, nút theme có `aria-pressed` và đổi được theme
 
 ## H1: Telemetry Reels → `client/src/features/reels/`, `server/src/models/`, `server/src/routes/reels.js`
