@@ -37,12 +37,15 @@ export function watchMessages({ trigger, retryMs = 1000, log = console }) {
   let stream;
   let timer;
   let stopped = false;
+  // Đẩy lần lượt từng tin: nếu gọi Pusher song song, request về đích không theo thứ tự
+  // và client nhận tin lộn xộn (lỗi thấy khi chạy thật với 20 tin).
+  let queue = Promise.resolve();
 
   const open = () => {
     stream = Message.watch(SCOPED_PIPELINE);
 
     stream.on('change', ({ fullDocument: doc }) => {
-      Promise.resolve()
+      queue = queue
         .then(() => trigger(`room-${doc.roomId}`, 'new-message', toPayload(doc)))
         .catch((err) => log.error('Pusher trigger failed:', err.message));
     });

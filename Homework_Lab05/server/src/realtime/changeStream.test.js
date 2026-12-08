@@ -83,6 +83,22 @@ describe('watchMessages (H3-02)', () => {
     expect(trigger.mock.calls[0][2].text).toBe('sau khi phục hồi');
   });
 
+  it('pushes in insert order even when an earlier Pusher call is slower', async () => {
+    // Lỗi thấy khi chạy thật: 20 trigger chạy song song nên tin đến client sai thứ tự.
+    const finished = [];
+    const trigger = async (channel, event, payload) => {
+      const n = Number(payload.text);
+      await new Promise((r) => setTimeout(r, n === 1 ? 300 : 10));
+      finished.push(n);
+    };
+    watcher = watchMessages({ trigger, log: silent });
+    await settle();
+
+    await Message.insertMany([1, 2, 3, 4, 5].map((n) => ({ ...base, text: String(n) })));
+    await vi.waitFor(() => expect(finished).toHaveLength(5), { timeout: 5000 });
+    expect(finished).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it('a failing Pusher call is logged and does not stop the stream', async () => {
     // Stub thường, không dùng vi.fn: Vitest 5 đánh lỗi test khi promise của vi.fn bị reject.
     const errors = [];
