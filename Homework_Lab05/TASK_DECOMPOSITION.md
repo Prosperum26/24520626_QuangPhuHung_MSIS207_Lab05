@@ -42,7 +42,7 @@
 | `GET /api/v2/reels/:id/telemetry` | không | `{ reelId, telemetry, badge }` | H2-02 |
 | `GET /api/v2/reels/:id/ban-timeline` | không | `{ recordedAt, bannedAt, deltaMs, ... }` | H2-02 |
 | `POST /api/v2/appeals`, `GET /api/v2/appeals` | Bearer khi ghi | `Appeal` có `status: 'staged'` | H2-04 |
-| `GET/POST /api/rooms/:roomId/messages` | Bearer khi ghi | như Exercise 2 | H3-01 |
+| `GET/POST /api/v2/rooms/:roomId/messages` | Bearer khi ghi | 50 tin gần nhất (cũ trước); POST 201 tin đã lưu | H3-01 |
 
 **Auth.** Client lấy Firebase ID token rồi gửi qua header `Authorization: Bearer <token>`. Server chạy `verifyFirebaseToken`, trả 401 `Missing token` hoặc 401 `Unauthorized`, và đặt `req.user`. HW1 cũng cần auth (`voterHash` lấy từ uid), nên phần này nằm ở H0.
 
@@ -99,9 +99,21 @@
 
 ## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`
 
-- [ ] H3-01 Model `Message`, route chat qua `verifyFirebaseToken` (401)
-- [ ] H3-02 Change Streams theo phòng → Pusher, phục hồi lỗi
-- [ ] H3-03 Nút đăng nhập Google trong phòng chat (dùng lại `lib/firebase.js`)
-- [ ] H3-04 `useRealtimeRoom` + 2 phòng
-- [ ] H3-05 Drawer `@container` 600px, WCAG 2.2 AA, Lighthouse ≥ 95
-- [ ] H3-06 Deploy full-stack (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin → `evidence/hw3/`
+**Contract HW3**
+
+| Phần | Contract |
+|---|---|
+| Phòng | `community-appeal` = Community Appeal Hub (xác minh bằng chứng), `hen-ho` = Hen Ho Nhung Khong Yeu (tranh luận tactical Khiem và Huong Giang) |
+| `Message` | `{ roomId, senderUid, senderName, text (1–500, đã sanitize), createdAt }`. Người gửi lấy từ token, không lấy từ body |
+| Pusher | channel `room-<roomId>`, event `new-message`, payload `{ _id, roomId, senderName, text, createdAt }` (không gửi `senderUid` ra ngoài) |
+| Change Stream | pipeline `$match` insert và `roomId` thuộc 2 phòng (scoped), `$project` chỉ field cần; lỗi thì đóng và mở lại sau `retryMs` |
+| Client state | `activeRoom`, `messages` trong reducer chung; `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` (bỏ trùng `_id`, bỏ tin phòng khác) |
+| Hook | `useRealtimeRoom(roomId)`: deps `[roomId, dispatch]`, cleanup `unbind_all` → `unsubscribe` → `disconnect` |
+
+- [ ] H3-01 Server: model `Message`, `GET/POST /api/v2/rooms/:roomId/messages` qua `verifyFirebaseToken` (401), sanitize text, 10 ghi/phút
+- [ ] H3-02 Server: Change Stream theo phòng → Pusher, phục hồi lỗi; `server.js` bật khi có `PUSHER_APP_ID`
+- [ ] H3-03 Client: reducer chat + `chatApi.js` + `rooms.js`
+- [ ] H3-04 Client: `useRealtimeRoom` không leak (1 WebSocket qua 20 tin)
+- [ ] H3-05 Client: `ChatPage` 2 phòng, đăng nhập Google, drawer `@container` 600px (`aria-expanded`), target 44×44, contrast bubble ≥ 4.5:1
+- [ ] H3-06 Chuẩn bị deploy: `firebase.json` (Hosting, SPA rewrite), hướng dẫn tạo Atlas/Render/Firebase cho người dùng, kiểm `.env.example`
+- [ ] H3-07 Deploy (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin, Lighthouse ≥ 95 → `evidence/hw3/`
