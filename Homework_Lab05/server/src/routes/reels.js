@@ -7,6 +7,11 @@ import { EvidenceReel } from '../models/EvidenceReel.js';
 // HW1. Express 5: handler async ném lỗi thì tự vào error handler của app.
 export const reelsRouter = Router();
 
+// Trả toàn bộ reel (dữ liệu case nhỏ); lọc theo người chơi/giai đoạn làm ở client (derived state).
+reelsRouter.get('/api/v2/reels', async (req, res) => {
+  res.json(await EvidenceReel.find().sort({ recordedAt: -1 }));
+});
+
 /**
  * Endorse idempotent (slide 30):
  * 1. Insert AppealSignature { reelId, voterHash }.
