@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setConsentHandler } from './consentBridge.js';
 import { createModelContext, installModelContextShim } from './modelContextShim.js';
 
-const echo = { name: 'echo', description: 'Trả lại input', parameters: {}, readOnlyHint: true, execute: async (args) => args };
+const echo = { name: 'echo', description: 'Trả lại input', inputSchema: {}, readOnlyHint: true, execute: async (args) => args };
 
 afterEach(() => setConsentHandler(null));
 
@@ -10,7 +10,7 @@ describe('createModelContext (H2-01)', () => {
   it('registers, lists (without execute) and unregisters tools', () => {
     const mc = createModelContext();
     mc.registerTool(echo);
-    expect(mc.listTools()).toEqual([{ name: 'echo', description: 'Trả lại input', parameters: {}, readOnlyHint: true }]);
+    expect(mc.listTools()).toEqual([{ name: 'echo', description: 'Trả lại input', inputSchema: {}, readOnlyHint: true }]);
     mc.unregisterTool('echo');
     expect(mc.listTools()).toEqual([]);
   });

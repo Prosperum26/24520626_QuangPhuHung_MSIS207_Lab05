@@ -14,10 +14,10 @@ export function createModelContext() {
   // listTools trả cùng một mảng tới khi danh sách đổi, để dùng được với useSyncExternalStore.
   let snapshot = [];
   const notify = () => {
-    snapshot = [...tools.values()].map(({ name, description, parameters, readOnlyHint }) => ({
+    snapshot = [...tools.values()].map(({ name, description, inputSchema, readOnlyHint }) => ({
       name,
       description,
-      parameters,
+      inputSchema,
       readOnlyHint,
     }));
     listeners.forEach((fn) => fn());
