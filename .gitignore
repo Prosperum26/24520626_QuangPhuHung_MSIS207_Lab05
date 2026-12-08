@@ -12,3 +12,6 @@ coverage/
 
 # Report LaTeX (biên dịch trên Overleaf, giống Lab04)
 docs/report_*
+
+# Cache của Firebase CLI khi deploy Hosting
+.firebase/

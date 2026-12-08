@@ -20,7 +20,7 @@
 |---|---|---|---|
 | `theme` | `'dark' \| 'light'` | H0-02 | `TOGGLE_THEME` |
 | `reelFilter` | `{ player: null \| 'Himass' \| 'TanVuu', stage: null \| Stage }` | H1-06 | `SET_REEL_FILTER` |
-| `activeRoom`, `messages` | như Exercise 2 | H3-04 | `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` |
+| `activeRoom`, `messages` | `{ activeRoom: RoomId, messages: ChatMessage[] }` | H3-03 | `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` |
 
 **Model `EvidenceReel` (H0-04).**
 
@@ -110,10 +110,10 @@
 | Client state | `activeRoom`, `messages` trong reducer chung; `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` (bỏ trùng `_id`, bỏ tin phòng khác) |
 | Hook | `useRealtimeRoom(roomId)`: deps `[roomId, dispatch]`, cleanup `unbind_all` → `unsubscribe` → `disconnect` |
 
-- [ ] H3-01 Server: model `Message`, `GET/POST /api/v2/rooms/:roomId/messages` qua `verifyFirebaseToken` (401), sanitize text, 10 ghi/phút
-- [ ] H3-02 Server: Change Stream theo phòng → Pusher, phục hồi lỗi; `server.js` bật khi có `PUSHER_APP_ID`
-- [ ] H3-03 Client: reducer chat + `chatApi.js` + `rooms.js`
-- [ ] H3-04 Client: `useRealtimeRoom` không leak (1 WebSocket qua 20 tin)
-- [ ] H3-05 Client: `ChatPage` 2 phòng, đăng nhập Google, drawer `@container` 600px (`aria-expanded`), target 44×44, contrast bubble ≥ 4.5:1
-- [ ] H3-06 Chuẩn bị deploy: `firebase.json` (Hosting, SPA rewrite), hướng dẫn tạo Atlas/Render/Firebase cho người dùng, kiểm `.env.example`
+- [x] H3-01 Server: model `Message`, `GET/POST /api/v2/rooms/:roomId/messages` qua `verifyFirebaseToken` (401), sanitize text, 10 ghi/phút
+- [x] H3-02 Server: Change Stream theo phòng → Pusher, phục hồi lỗi; `server.js` bật khi có `PUSHER_APP_ID`
+- [x] H3-03 Client: reducer chat + `chatApi.js` + `rooms.js`
+- [x] H3-04 Client: `useRealtimeRoom` không leak (1 WebSocket qua 20 tin)
+- [x] H3-05 Client: `ChatPage` 2 phòng, đăng nhập Google, drawer `@container` 600px (`aria-expanded`), target 44×44, contrast bubble ≥ 4.5:1
+- [x] H3-06 Chuẩn bị deploy: `firebase.json` (Hosting, SPA rewrite), hướng dẫn tạo Atlas/Render/Firebase cho người dùng, kiểm `.env.example`
 - [ ] H3-07 Deploy (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin, Lighthouse ≥ 95 → `evidence/hw3/`

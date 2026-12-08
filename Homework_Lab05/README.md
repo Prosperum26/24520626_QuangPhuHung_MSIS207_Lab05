@@ -10,7 +10,7 @@ Một ứng dụng full-stack chung cho cả 3 homework (React 19 + Express 5 + 
 |---|---|---|---|---|---|---|
 | **HW1**: Telemetry Reels Platform (20%) | Slide 19, code contract slide 30 | `/reels` | [client/src/features/reels/](client/src/features/reels/) | `server/src/models/EvidenceReel.js`, `server/src/models/AppealSignature.js`, `server/src/routes/reels.js` | [evidence/hw1/](evidence/hw1/) | `H1-xx` |
 | **HW2**: Agentic WebMCP Copilot (20%) | Slide 20, code contract slide 31 | `/copilot` (tool WebMCP đăng ký khi mở trang này) | [client/src/features/agent/](client/src/features/agent/) | `server/src/routes/telemetry.js`, `server/src/routes/appeals.js`, `server/src/models/Appeal.js`, `server/src/lib/sanitize.js` | [evidence/hw2/](evidence/hw2/), [client/public/llms.txt](client/public/llms.txt), [client/public/robots.txt](client/public/robots.txt) | `H2-xx` |
-| **HW3**: Multi-Room Chat và Deploy (20%) | Slide 21, code contract slide 32 | `/chat` | [client/src/features/chat/](client/src/features/chat/) | `server/src/models/Message.js`, `server/src/routes/chat.js`, `server/src/middleware/verifyFirebaseToken.js`, `server/src/realtime/` | [evidence/hw3/](evidence/hw3/) | `H3-xx` |
+| **HW3**: Multi-Room Chat và Deploy (20%) | Slide 21, code contract slide 32 | `/chat` | [client/src/features/chat/](client/src/features/chat/) | `server/src/models/Message.js`, `server/src/routes/messages.js`, `server/src/realtime/` | [evidence/hw3/](evidence/hw3/) | `H3-xx` |
 
 Phần dùng chung (không thuộc riêng homework nào):
 
@@ -62,14 +62,19 @@ Ghi chú: `@webmcp/runtime` ở slide 31 không có trên npm, nên `navigator.m
 
 ### HW3: Multi-Room Chat và Deploy
 
-| Yêu cầu của đề | Nơi thực hiện |
-|---|---|
-| Hai phòng: Community Appeal Hub, Hen Ho Nhung Khong Yeu | `features/chat/ChatPage.jsx` |
-| Hook Pusher không leak, deps `[roomId, dispatch]`, đúng 1 WebSocket qua 20 tin | `features/chat/useRealtimeRoom.js` |
-| Change Streams theo phòng → Pusher, có phục hồi lỗi | `server/src/realtime/changeStreams.js` |
-| Firebase v10 Google OAuth + `verifyFirebaseToken` trả 401 | `client/src/lib/firebase.js`, `server/src/middleware/verifyFirebaseToken.js` |
-| Drawer `@container` 600px, `aria-expanded`, 44×44px, contrast 4.5:1, Lighthouse ≥ 95 | `features/chat/ChatWorkspace.module.css` |
-| Deploy full-stack | URL ghi ở mục 4 |
+Trạng thái: code và test xong (H3-01 đến H3-05), đã chuẩn bị deploy (H3-06, [DEPLOY.md](DEPLOY.md)); còn deploy thật và bằng chứng (H3-07).
+
+| Yêu cầu của đề | Nơi thực hiện | Test |
+|---|---|---|
+| Hai phòng: Community Appeal Hub, Hen Ho Nhung Khong Yeu | [ChatPage.jsx](client/src/features/chat/ChatPage.jsx), [rooms.js](client/src/features/chat/rooms.js), `ROOM_IDS` trong [models/Message.js](server/src/models/Message.js) | `ChatPage.test.jsx`, `chatApi.test.js` |
+| Hook Pusher không leak, deps `[roomId, dispatch]`, cleanup `unbind_all` → `unsubscribe` → `disconnect`, 1 WebSocket qua 20 tin | [useRealtimeRoom.js](client/src/features/chat/useRealtimeRoom.js) | `useRealtimeRoom.test.jsx` |
+| Change Streams theo phạm vi (`$match` insert + 2 phòng, `$project` bỏ `senderUid`) → Pusher, phục hồi lỗi | [realtime/changeStream.js](server/src/realtime/changeStream.js), [realtime/pusher.js](server/src/realtime/pusher.js) | `changeStream.test.js` (replica set trong bộ nhớ) |
+| Firebase Google OAuth (modular) + `verifyFirebaseToken` trả 401, chặn trước khi ghi MongoDB | [lib/firebase.js](client/src/lib/firebase.js), [middleware/verifyFirebaseToken.js](server/src/middleware/verifyFirebaseToken.js), [routes/messages.js](server/src/routes/messages.js) | `verifyFirebaseToken.test.js`, `messages.test.js` |
+| Tin chat là dữ liệu không tin cậy: sanitize, giới hạn 10 ghi/phút, người gửi lấy từ token | `routes/messages.js`, [lib/sanitize.js](server/src/lib/sanitize.js) | `messages.test.js` |
+| Chat trong reducer chung: `SET_ROOM`, `SET_MESSAGES`, `APPEND_MESSAGE` (bỏ trùng `_id`, bỏ tin phòng cũ) | [context/appReducer.js](client/src/context/appReducer.js) | `appReducer.test.js` |
+| Drawer `@container` 600px, `aria-expanded` + `aria-controls`, target 44×44px, bubble `#F8FAFC` trên `#161F30` (15.8:1) | [ChatWorkspace.module.css](client/src/features/chat/ChatWorkspace.module.css), `ChatPage.jsx` | `ChatPage.test.jsx` |
+| Zero hardcoded secrets: `.env.example`, `.env` bị gitignore | [.env.example](.env.example), `.gitignore` ở gốc repo | |
+| Deploy full-stack: CORS nhiều origin, `trust proxy` cho Render, Hosting SPA rewrite | `server/src/app.js`, [client/firebase.json](client/firebase.json), [DEPLOY.md](DEPLOY.md) | `deployConfig.test.js` |
 
 ## 3. Chạy
 
@@ -90,7 +95,10 @@ Kiểm chứng: `npm test` và `npm run lint` ở `client/`, `npm test` ở `ser
 
 ## 4. Deploy
 
-| Thành phần | URL |
-|---|---|
-| Client | (điền sau khi deploy) |
-| API | (điền sau khi deploy) |
+Các bước tạo Atlas, Render và Firebase Hosting: [DEPLOY.md](DEPLOY.md).
+
+| Thành phần | Nền tảng | URL |
+|---|---|---|
+| Client | Firebase Hosting | (điền sau khi deploy) |
+| API | Render | (điền sau khi deploy) |
+| Database | MongoDB Atlas M0 | (không công khai) |
