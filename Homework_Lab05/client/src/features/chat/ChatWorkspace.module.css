@@ -1,0 +1,129 @@
+/* HW3 (slide 32): workspace là container; dưới 600px danh sách phòng thành drawer xếp chồng. */
+.workspace {
+  container-type: inline-size;
+  container-name: chatWorkspace;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 1rem;
+  min-height: calc(100dvh - 10rem);
+}
+
+/* ---- Drawer danh sách phòng ---- */
+.drawer { background: var(--panel); border-top: 4px solid var(--bug); }
+.rooms { list-style: none; margin: 0; padding: 0.5rem; display: grid; gap: 0.4rem; }
+.room {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-left: 4px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.room:hover { border-left-color: var(--ink-muted); }
+.room[aria-current='true'] { border-left-color: var(--signal); background: var(--field); }
+.roomName { font-family: var(--font-display); font-size: 1.1rem; }
+.roomTopic { color: var(--ink-muted); font-size: 0.85rem; }
+
+/* ---- Cuộc trò chuyện ---- */
+.conversation { display: grid; grid-template-rows: auto auto 1fr auto auto; min-width: 0; }
+.roomBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--bug);
+}
+.roomTitle { margin: 0; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+.status { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-muted); }
+.status[data-status='connected']::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow-y: auto;
+  max-height: 60dvh;
+}
+.empty { color: var(--ink-muted); }
+
+/* Bubble cố định màu theo slide 32: #F8FAFC trên #161F30 (contrast khoảng 16:1), giữ nguyên ở cả 2 theme. */
+.bubble {
+  align-self: flex-start;
+  max-width: min(36rem, 92%);
+  padding: 0.55rem 0.8rem;
+  background: #161f30;
+  color: #f8fafc;
+  border-left: 3px solid #ffc53d;
+}
+.meta { display: flex; gap: 0.6rem; align-items: baseline; font-size: 0.8rem; }
+.sender { color: #ffc53d; font-family: var(--font-display); font-size: 0.9rem; }
+.meta time { color: #a3adc7; }
+.text { margin: 0.2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.composer { display: flex; gap: 0.5rem; align-items: stretch; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.composer textarea {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.6rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  resize: vertical;
+}
+.send,
+.drawerToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.send { border: 0; background: var(--bug); color: var(--on-bug); }
+.send:disabled { cursor: not-allowed; opacity: 0.6; }
+.drawerToggle { display: none; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.error { margin: 0.5rem 0 0; color: var(--signal); font-weight: 600; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Workspace hẹp (≤ 600px theo container, không theo viewport): drawer ẩn, nút mở có aria-expanded. */
+@container chatWorkspace (max-width: 600px) {
+  .layout { grid-template-columns: 1fr; }
+  .drawerToggle { display: inline-flex; }
+  .drawer { display: none; }
+  .drawer[data-open='true'] { display: block; }
+  .status { flex-basis: 100%; margin-left: 0; }
+}

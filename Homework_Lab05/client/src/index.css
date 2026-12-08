@@ -23,6 +23,7 @@
   --ink: #121a33;
   --ink-muted: #4a5573;
   --focus: #0b5cad;
+  --signal: #c4262c;   /* đỏ đậm hơn để chữ lỗi đạt 4.5:1 trên nền sáng */
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; background: var(--field); color: var(--ink); line-height: 1.5; }
