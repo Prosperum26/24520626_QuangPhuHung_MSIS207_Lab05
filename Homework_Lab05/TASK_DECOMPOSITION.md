@@ -75,12 +75,26 @@
 
 ## H2: Agentic WebMCP Copilot → `client/src/features/agent/`, `client/public/`
 
-- [ ] H2-01 Shim/mock `navigator.modelContext` cho test và demo
-- [ ] H2-02 `queryEvidenceTelemetry`, `compareBanTimeline` (read-only)
-- [ ] H2-03 `draftCommunityAppeal` + Zod + consent gate, model `Appeal`
-- [ ] H2-04 `useEvidenceMcp` đăng ký/hủy đăng ký, guard feature
-- [ ] H2-05 Sanitize input từ chat, ranh giới prompt-injection
-- [ ] H2-06 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
+**Contract HW2**
+
+| Tool | `readOnlyHint` | Input | Gọi | Trả về |
+|---|---|---|---|---|
+| `queryEvidenceTelemetry` | true | `{ reelId }` | `GET /api/v2/reels/:id/telemetry` | `{ reelId, player, stage, telemetry, badge }` |
+| `compareBanTimeline` | true | `{ reelId }` | `GET /api/v2/reels/:id/ban-timeline` | `{ reelId, player, recordedAt, bannedAt, deltaMs, recordedBeforeBan, source, reason }` |
+| `draftCommunityAppeal` | false | Zod `{ reelId, summary (20–1000 ký tự), verifiedData: { fps, verticalRecoilDeg, syncOffsetMs } }` | consent → `POST /api/v2/appeals` (Bearer) | `{ _id, status: 'staged' }` |
+
+- Route đọc cho agent: rate limit 100 request/phút (slide 31). Route ghi appeal: 10 request/phút như Exercise.
+- **Chống bịa số liệu:** server so `verifiedData` với telemetry đang lưu trong DB. Lệch thì trả 422 và không lưu.
+- **Chống prompt injection:** `summary` là dữ liệu không tin cậy. Trước khi lưu phải xoá tag HTML, ký tự điều khiển và ký tự zero-width. Câu lệnh kiểu "ignore previous instructions" bị từ chối với lỗi 422. Kiểm ở cả client lẫn server.
+- Model `Appeal`: `{ reelId, summary, verifiedData, authorHash = sha256(uid), status: 'staged' }`.
+
+- [ ] H2-01 Shim `navigator.modelContext` + `consentBridge` + `ConsentDialog` (`<dialog>`), cài trong `main.jsx`
+- [ ] H2-02 Server: `GET /:id/telemetry`, `GET /:id/ban-timeline`, rate limit 100/phút → `server/src/routes/telemetry.js`
+- [ ] H2-03 `sanitize.js` (client và server mỗi bên một bản giống nhau, vì hai package tách riêng): làm sạch + phát hiện injection
+- [ ] H2-04 Server: model `Appeal`, `POST/GET /api/v2/appeals` (Zod, Bearer, đối chiếu `verifiedData`)
+- [ ] H2-05 `useEvidenceMcp`: 3 tool, `inputSchema` từ Zod, guard `'modelContext' in navigator`, `unregisterTool` khi unmount
+- [ ] H2-06 Trang `/copilot`: danh sách tool, bàn gọi thử tool, log, danh sách appeal `staged`
+- [ ] H2-07 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
 
 ## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`
 
