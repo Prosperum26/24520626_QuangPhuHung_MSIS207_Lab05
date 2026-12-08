@@ -1,0 +1,91 @@
+/* HW2: bàn điều khiển. Rail trái là danh sách tool (agent thấy gì), bên phải là bàn gọi thử. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.rail { display: grid; gap: 1rem; }
+.heading { margin: 0; font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; }
+.subheading { margin: 0 0 0.75rem; font-family: var(--font-display); font-size: 1.3rem; }
+.note { margin: 0; color: var(--ink-muted); font-size: 0.925rem; }
+
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.tool {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--panel);
+  border-left: 5px solid #3dd68c;
+}
+.tool[data-readonly='false'] { border-left-color: var(--bug); }
+.toolName { font-weight: 700; overflow-wrap: anywhere; }
+.flag {
+  justify-self: start;
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+.toolDesc { margin: 0; color: var(--ink-muted); font-size: 0.9rem; }
+.tool summary { cursor: pointer; min-height: 32px; font-size: 0.85rem; }
+.schema, .entry pre {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem;
+  max-height: 16rem;
+  overflow: auto;
+  background: var(--field);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.main { display: grid; gap: 1.75rem; min-width: 0; }
+.console {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  background: var(--panel);
+  border-top: 4px solid var(--bug);
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.console select,
+.console textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.console select { min-height: 44px; padding: 0 0.6rem; }
+.console textarea { padding: 0.6rem; font-family: ui-monospace, Consolas, monospace; font-size: 0.875rem; }
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary { justify-self: start; border: 0; background: var(--bug); color: var(--on-bug); }
+.secondary { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+
+.log, .appeals { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.entry { padding: 0.6rem 0.8rem; background: var(--panel); border-left: 4px solid #3dd68c; }
+.entry[data-ok='false'] { border-left-color: var(--signal); }
+.entryHead { font-size: 0.9rem; }
+.appeal {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--panel);
+  border-left: 4px solid var(--bug);
+}
+.appeal p { margin: 0; max-width: 65ch; }
+
+@media (max-width: 760px) {
+  .desk { grid-template-columns: 1fr; }
+}
