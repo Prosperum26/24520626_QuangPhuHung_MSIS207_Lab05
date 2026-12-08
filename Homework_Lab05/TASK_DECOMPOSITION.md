@@ -70,8 +70,8 @@
 - [x] H1-04 Feed dọc `ReelCard` + IntersectionObserver
 - [x] H1-05 `RecoilTelemetryHud` (badge NOMINAL/MARGINAL/DESYNC) + marquee
 - [x] H1-06 Lọc derived theo người chơi và giai đoạn giải
-- [ ] H1-07 A11y (`aria-pressed`, key `_id`) + bằng chứng → `evidence/hw1/`
-  - Code và test a11y đã xong (`aria-pressed` ở nút ký/phát/lọc, key `_id`, `role="status"`). Còn chụp bằng chứng khi chạy app thật (cần Mongo + Firebase)
+- [x] H1-07 A11y (`aria-pressed`, key `_id`) + bằng chứng → `evidence/hw1/`
+  - Chạy thật: ký 201, ký lại 409, lọc derived 1/6 clip. Lighthouse a11y `/reels` 100
 
 ## H2: Agentic WebMCP Copilot → `client/src/features/agent/`, `client/public/`
 
@@ -94,8 +94,8 @@
 - [x] H2-04 Server: model `Appeal`, `POST/GET /api/v2/appeals` (Zod, Bearer, đối chiếu `verifiedData`)
 - [x] H2-05 `useEvidenceMcp`: 3 tool, `inputSchema` từ Zod, guard `'modelContext' in navigator`, `unregisterTool` khi unmount
 - [x] H2-06 Trang `/copilot`: danh sách tool, bàn gọi thử tool, log, danh sách appeal `staged`
-- [ ] H2-07 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
-  - `llms.txt`, `robots.txt` (cả host API) đã xong và có test. Còn chụp bằng chứng khi chạy app thật
+- [x] H2-07 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
+  - Chạy thật: injection bị chặn trước khi gửi, số liệu bịa 422, huỷ thì không gửi, đồng ý thì 201 `staged`
 
 ## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`
 
@@ -117,3 +117,4 @@
 - [x] H3-05 Client: `ChatPage` 2 phòng, đăng nhập Google, drawer `@container` 600px (`aria-expanded`), target 44×44, contrast bubble ≥ 4.5:1
 - [x] H3-06 Chuẩn bị deploy: `firebase.json` (Hosting, SPA rewrite), hướng dẫn tạo Atlas/Render/Firebase cho người dùng, kiểm `.env.example`
 - [ ] H3-07 Deploy (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin, Lighthouse ≥ 95 → `evidence/hw3/`
+  - Bằng chứng local đã có: 22 tin trên 1 WebSocket, đổi phòng vẫn 1 socket, Lighthouse a11y 100 ở 3 trang. Còn deploy thật và ghi URL

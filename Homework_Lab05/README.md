@@ -30,7 +30,7 @@ Phần dùng chung (không thuộc riêng homework nào):
 
 ### HW1: Telemetry Reels
 
-Trạng thái: code và test xong (H1-01 đến H1-06); còn chụp bằng chứng chạy thật (H1-07).
+Trạng thái: xong (H1-01 đến H1-07), bằng chứng chạy thật ở [evidence/hw1/](evidence/hw1/), tóm tắt trong [evidence/README.md](evidence/README.md).
 
 | Yêu cầu của đề | Nơi thực hiện | Test |
 |---|---|---|
@@ -44,7 +44,7 @@ Trạng thái: code và test xong (H1-01 đến H1-06); còn chụp bằng chứ
 
 ### HW2: Agentic WebMCP Copilot
 
-Trạng thái: code và test xong (H2-01 đến H2-06, phần file của H2-07); còn chụp bằng chứng chạy thật.
+Trạng thái: xong (H2-01 đến H2-07), bằng chứng chạy thật ở [evidence/hw2/](evidence/hw2/).
 
 Ghi chú: `@webmcp/runtime` ở slide 31 không có trên npm, nên `navigator.modelContext` là shim tự viết ([modelContextShim.js](client/src/features/agent/modelContextShim.js)), cài ở `main.jsx`. Tool được đăng ký khi mở `/copilot` và gỡ khi rời trang.
 
@@ -62,7 +62,7 @@ Ghi chú: `@webmcp/runtime` ở slide 31 không có trên npm, nên `navigator.m
 
 ### HW3: Multi-Room Chat và Deploy
 
-Trạng thái: code và test xong (H3-01 đến H3-05), đã chuẩn bị deploy (H3-06, [DEPLOY.md](DEPLOY.md)); còn deploy thật và bằng chứng (H3-07).
+Trạng thái: code và test xong (H3-01 đến H3-05), đã chuẩn bị deploy (H3-06, [DEPLOY.md](DEPLOY.md)); bằng chứng local ở [evidence/hw3/](evidence/hw3/) (1 WebSocket qua 22 tin, Lighthouse a11y 100); còn deploy thật và ghi URL (H3-07).
 
 | Yêu cầu của đề | Nơi thực hiện | Test |
 |---|---|---|
