@@ -6,10 +6,17 @@ import { messagesRouter } from './routes/messages.js';
 import { reelsRouter } from './routes/reels.js';
 import { telemetryRouter } from './routes/telemetry.js';
 
-// Tạo app không kết nối DB để test bằng supertest.
-export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
+/**
+ * Tạo app không kết nối DB để test bằng supertest.
+ * @param {{ clientOrigin?: string, trustProxy?: string }} options
+ *   clientOrigin: danh sách origin cách nhau dấu phẩy (Firebase Hosting có 2 domain .web.app và .firebaseapp.com).
+ *   trustProxy: số proxy đứng trước app (Render: 1), để req.ip và rate limit tính theo IP thật của người dùng.
+ */
+export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN, trustProxy = process.env.TRUST_PROXY } = {}) {
   const app = express();
-  app.use(cors({ origin: clientOrigin }));
+  if (trustProxy) app.set('trust proxy', Number(trustProxy));
+  const origins = (clientOrigin ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  app.use(cors({ origin: origins }));
   app.use(express.json());
 
   app.get('/api/health', (req, res) => {
