@@ -1,0 +1,34 @@
+{
+  "filtered": [
+    "Himass handcam: M416 spray, Erangel"
+  ],
+  "statusTexts": [
+    "Đã ghi nhận chữ ký của bạn.",
+    "Bạn đã ký clip này rồi, mỗi tài khoản chỉ ký một lần."
+  ],
+  "requests": [
+    {
+      "method": "OPTIONS",
+      "url": "/api/v2/reels/6b18219707f2806a18d473b9/signatures",
+      "status": 204,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "url": "/api/v2/reels/6b18219707f2806a18d473b9/signatures",
+      "status": 201,
+      "body": {
+        "reelId": "6b18219707f2806a18d473b9",
+        "endorsements": 1
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/v2/reels/6b18219707f2806a18d473b9/signatures",
+      "status": 409,
+      "body": {
+        "error": "Already endorsed"
+      }
+    }
+  ]
+}

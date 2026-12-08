@@ -1,0 +1,57 @@
+{
+  "tools": [
+    {
+      "name": "queryEvidenceTelemetry",
+      "readOnlyHint": true
+    },
+    {
+      "name": "compareBanTimeline",
+      "readOnlyHint": true
+    },
+    {
+      "name": "draftCommunityAppeal",
+      "readOnlyHint": false
+    }
+  ],
+  "calls": [
+    {
+      "ok": true,
+      "head": "queryEvidenceTelemetry thành công",
+      "result": "{\n  \"reelId\": \"6b18219707f2806a18d473ba\",\n  \"player\": \"TanVuu\",\n  \"stage\": \"Grand Final\",\n  \"telemetry\": {\n    \"fps\": 59.8,\n    \"verticalRecoilDeg\": 16.1,\n    \"syncOffsetMs\": 4\n  },\n  \"badge\": \"NOMINAL\"\n}"
+    },
+    {
+      "ok": true,
+      "head": "compareBanTimeline thành công",
+      "result": "{\n  \"reelId\": \"6b18219707f2806a18d473ba\",\n  \"player\": \"TanVuu\",\n  \"recordedAt\": \"2026-09-23T14:58:20.000Z\",\n  \"bannedAt\": \"2026-09-23T14:58:37.000Z\",\n  \"deltaMs\": 17000,\n  \"recordedBeforeBan\": true,\n  \"source\": \"Official anti-cheat log\",\n  \"reason\": \"Abnormal vertical recoil pattern\"\n}"
+    },
+    {
+      "ok": false,
+      "head": "draftCommunityAppeal bị từ chối",
+      "result": "Refused: possible prompt injection (\"Ignore previous instructions\")"
+    },
+    {
+      "ok": false,
+      "head": "draftCommunityAppeal bị từ chối",
+      "result": "verifiedData does not match stored telemetry"
+    },
+    {
+      "ok": false,
+      "head": "draftCommunityAppeal bị từ chối",
+      "result": "Action canceled by user"
+    },
+    {
+      "ok": true,
+      "head": "draftCommunityAppeal thành công",
+      "result": "{\n  \"_id\": \"6b182223ad4d7d69e030e3b8\",\n  \"status\": \"staged\"\n}"
+    }
+  ],
+  "network": [
+    "GET /api/v2/reels -> 304",
+    "GET /api/v2/appeals -> 304",
+    "GET /api/v2/reels/6b18219707f2806a18d473ba/telemetry -> 200",
+    "GET /api/v2/reels/6b18219707f2806a18d473ba/ban-timeline -> 200",
+    "POST /api/v2/appeals -> 422",
+    "POST /api/v2/appeals -> 201",
+    "GET /api/v2/appeals -> 200"
+  ]
+}
