@@ -1,8 +1,10 @@
 import express from 'express';
 import cors from 'cors';
+import { createReadLimiter } from './middleware/rateLimits.js';
 import { reelsRouter } from './routes/reels.js';
+import { telemetryRouter } from './routes/telemetry.js';
 
-// Tạo app không kết nối DB để test bằng supertest. Route thật mount ở đây khi làm task.
+// Tạo app không kết nối DB để test bằng supertest.
 export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
   const app = express();
   app.use(cors({ origin: clientOrigin }));
@@ -12,7 +14,12 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN } = {}) {
     res.json({ ok: true });
   });
 
+  // HW2: route đọc của agent, giới hạn 100 request/phút (slide 31, llms.txt).
+  const readLimiter = createReadLimiter();
+  app.get(['/api/v2/reels/:id/telemetry', '/api/v2/reels/:id/ban-timeline'], readLimiter);
+
   app.use(reelsRouter); // HW1
+  app.use(telemetryRouter); // HW2
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' });
