@@ -88,13 +88,14 @@
 - **Chống prompt injection:** `summary` là dữ liệu không tin cậy. Trước khi lưu phải xoá tag HTML, ký tự điều khiển và ký tự zero-width. Câu lệnh kiểu "ignore previous instructions" bị từ chối với lỗi 422. Kiểm ở cả client lẫn server.
 - Model `Appeal`: `{ reelId, summary, verifiedData, authorHash = sha256(uid), status: 'staged' }`.
 
-- [ ] H2-01 Shim `navigator.modelContext` + `consentBridge` + `ConsentDialog` (`<dialog>`), cài trong `main.jsx`
-- [ ] H2-02 Server: `GET /:id/telemetry`, `GET /:id/ban-timeline`, rate limit 100/phút → `server/src/routes/telemetry.js`
-- [ ] H2-03 `sanitize.js` (client và server mỗi bên một bản giống nhau, vì hai package tách riêng): làm sạch + phát hiện injection
-- [ ] H2-04 Server: model `Appeal`, `POST/GET /api/v2/appeals` (Zod, Bearer, đối chiếu `verifiedData`)
-- [ ] H2-05 `useEvidenceMcp`: 3 tool, `inputSchema` từ Zod, guard `'modelContext' in navigator`, `unregisterTool` khi unmount
-- [ ] H2-06 Trang `/copilot`: danh sách tool, bàn gọi thử tool, log, danh sách appeal `staged`
+- [x] H2-01 Shim `navigator.modelContext` + `consentBridge` + `ConsentDialog` (`<dialog>`), cài trong `main.jsx`
+- [x] H2-02 Server: `GET /:id/telemetry`, `GET /:id/ban-timeline`, rate limit 100/phút → `server/src/routes/telemetry.js`
+- [x] H2-03 `sanitize.js` (client và server mỗi bên một bản giống nhau, vì hai package tách riêng): làm sạch + phát hiện injection
+- [x] H2-04 Server: model `Appeal`, `POST/GET /api/v2/appeals` (Zod, Bearer, đối chiếu `verifiedData`)
+- [x] H2-05 `useEvidenceMcp`: 3 tool, `inputSchema` từ Zod, guard `'modelContext' in navigator`, `unregisterTool` khi unmount
+- [x] H2-06 Trang `/copilot`: danh sách tool, bàn gọi thử tool, log, danh sách appeal `staged`
 - [ ] H2-07 Hoàn thiện `llms.txt`, `robots.txt`; bằng chứng → `evidence/hw2/`
+  - `llms.txt`, `robots.txt` (cả host API) đã xong và có test. Còn chụp bằng chứng khi chạy app thật
 
 ## H3: Multi-Room Chat và Deploy → `client/src/features/chat/`, `server/src/realtime/`
 

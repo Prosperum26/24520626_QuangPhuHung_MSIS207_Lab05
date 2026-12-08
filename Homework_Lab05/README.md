@@ -9,7 +9,7 @@ Một ứng dụng full-stack chung cho cả 3 homework (React 19 + Express 5 + 
 | Homework | Đề (slide) | Route trên app | Code client | Code server | Bằng chứng | Task ID |
 |---|---|---|---|---|---|---|
 | **HW1**: Telemetry Reels Platform (20%) | Slide 19, code contract slide 30 | `/reels` | [client/src/features/reels/](client/src/features/reels/) | `server/src/models/EvidenceReel.js`, `server/src/models/AppealSignature.js`, `server/src/routes/reels.js` | [evidence/hw1/](evidence/hw1/) | `H1-xx` |
-| **HW2**: Agentic WebMCP Copilot (20%) | Slide 20, code contract slide 31 | `/copilot` (tool WebMCP đăng ký toàn app) | [client/src/features/agent/](client/src/features/agent/) | `server/src/routes/telemetry.js` | [evidence/hw2/](evidence/hw2/), [client/public/llms.txt](client/public/llms.txt), [client/public/robots.txt](client/public/robots.txt) | `H2-xx` |
+| **HW2**: Agentic WebMCP Copilot (20%) | Slide 20, code contract slide 31 | `/copilot` (tool WebMCP đăng ký khi mở trang này) | [client/src/features/agent/](client/src/features/agent/) | `server/src/routes/telemetry.js`, `server/src/routes/appeals.js`, `server/src/models/Appeal.js`, `server/src/lib/sanitize.js` | [evidence/hw2/](evidence/hw2/), [client/public/llms.txt](client/public/llms.txt), [client/public/robots.txt](client/public/robots.txt) | `H2-xx` |
 | **HW3**: Multi-Room Chat và Deploy (20%) | Slide 21, code contract slide 32 | `/chat` | [client/src/features/chat/](client/src/features/chat/) | `server/src/models/Message.js`, `server/src/routes/chat.js`, `server/src/middleware/verifyFirebaseToken.js`, `server/src/realtime/` | [evidence/hw3/](evidence/hw3/) | `H3-xx` |
 
 Phần dùng chung (không thuộc riêng homework nào):
@@ -44,12 +44,21 @@ Trạng thái: code và test xong (H1-01 đến H1-06); còn chụp bằng chứ
 
 ### HW2: Agentic WebMCP Copilot
 
-| Yêu cầu của đề | Nơi thực hiện |
-|---|---|
-| 3 tool `queryEvidenceTelemetry`, `compareBanTimeline` (read-only), `draftCommunityAppeal` (mutation, validate Zod) | `features/agent/webmcpRegistry.js` |
-| Đăng ký trong `useEffect`, `unregisterTool()` khi unmount, guard `'modelContext' in navigator` | `features/agent/useEvidenceMcp.js` |
-| Consent gate `requestUserInteraction()` trước mọi mutation | `features/agent/webmcpRegistry.js` |
-| `llms.txt`, `robots.txt`, chống prompt injection từ chat | `client/public/`, `features/agent/sanitize.js` |
+Trạng thái: code và test xong (H2-01 đến H2-06, phần file của H2-07); còn chụp bằng chứng chạy thật.
+
+Ghi chú: `@webmcp/runtime` ở slide 31 không có trên npm, nên `navigator.modelContext` là shim tự viết ([modelContextShim.js](client/src/features/agent/modelContextShim.js)), cài ở `main.jsx`. Tool được đăng ký khi mở `/copilot` và gỡ khi rời trang.
+
+| Yêu cầu của đề | Nơi thực hiện | Test |
+|---|---|---|
+| 3 tool: `queryEvidenceTelemetry`, `compareBanTimeline` (`readOnlyHint: true`), `draftCommunityAppeal` (`readOnlyHint: false`) | [useEvidenceMcp.js](client/src/features/agent/useEvidenceMcp.js) | `useEvidenceMcp.test.jsx` |
+| `inputSchema` Zod, validate trước khi execute (`z.toJSONSchema`, `z.strictObject`) | [toolSchemas.js](client/src/features/agent/toolSchemas.js); server kiểm lại bằng Zod ở [routes/appeals.js](server/src/routes/appeals.js) | `useEvidenceMcp.test.jsx`, `appeals.test.js` |
+| Đăng ký trong `useEffect`, `unregisterTool()` khi unmount, guard `'modelContext' in navigator` | [useEvidenceMcp.js](client/src/features/agent/useEvidenceMcp.js) | `useEvidenceMcp.test.jsx` |
+| Consent gate `client.requestUserInteraction()` trước mọi ghi; huỷ thì không gửi request | `useEvidenceMcp.js`, [ConsentDialog.jsx](client/src/features/agent/ConsentDialog.jsx), [consentBridge.js](client/src/features/agent/consentBridge.js) | `useEvidenceMcp.test.jsx`, `ConsentDialog.test.jsx` |
+| Dữ liệu cho tool đọc, rate limit 100/phút | [routes/telemetry.js](server/src/routes/telemetry.js), [middleware/rateLimits.js](server/src/middleware/rateLimits.js) | `telemetry.test.js` |
+| Stage appeal: model `Appeal` (`status: 'staged'`), Bearer, 10 ghi/phút, `verifiedData` phải khớp DB (422) | [models/Appeal.js](server/src/models/Appeal.js), [routes/appeals.js](server/src/routes/appeals.js) | `appeals.test.js` |
+| Chống prompt injection, sanitize input không tin cậy (client và server) | [sanitize.js](client/src/features/agent/sanitize.js), [server/src/lib/sanitize.js](server/src/lib/sanitize.js) | `sanitize.test.js` (2 bên), `appeals.test.js` |
+| `llms.txt`, `robots.txt` (host client) + `robots.txt` chặn hết ở host API | [llms.txt](client/public/llms.txt), [robots.txt](client/public/robots.txt), `server/src/app.js` | `publicPolicy.test.js`, `robots.test.js` |
+| Giao diện dual-interface: danh sách tool agent thấy, gọi thử tool, log, nháp `staged` | [CopilotPage.jsx](client/src/features/agent/CopilotPage.jsx) | `CopilotPage.test.jsx` |
 
 ### HW3: Multi-Room Chat và Deploy
 
