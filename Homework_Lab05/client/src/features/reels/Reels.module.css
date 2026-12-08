@@ -1,6 +1,7 @@
 /* HW1: rail điều khiển bên trái, feed handcam bên phải. Overlay trên video dùng màu cố định
    (video luôn tối) nên không đổi theo theme. */
 .page {
+  --reel-h: calc(100dvh - 7rem);
   display: grid;
   grid-template-columns: 17rem 1fr;
   gap: 1.5rem;
@@ -48,9 +49,10 @@
 .total { margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
 .notice { margin: 0; min-height: 1.5em; font-size: 0.925rem; }
 
-/* Slide 19/24: feed dọc 100dvh, snap từng clip, cuộn quán tính native. */
+/* Slide 19/24: feed dọc dựa trên 100dvh, snap từng clip, cuộn quán tính native.
+   Trừ phần header (scorebug) và padding của main để đáy reel (tên clip, ticker) không bị đẩy ra ngoài màn hình. */
 .feed {
-  height: 100dvh;
+  height: var(--reel-h);
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
@@ -61,8 +63,8 @@
 /* Mỗi clip cao đúng khung feed, giữ tỉ lệ dọc 9:16 ở giữa trên màn hình rộng. */
 .reel {
   position: relative;
-  width: min(100%, calc(100dvh * 9 / 16));
-  height: 100dvh;
+  width: min(100%, calc(var(--reel-h) * 9 / 16));
+  height: var(--reel-h);
   margin: 0 auto;
   overflow: hidden;
   scroll-snap-align: start;
