@@ -62,7 +62,7 @@ Ghi chú: `@webmcp/runtime` ở slide 31 không có trên npm, nên `navigator.m
 
 ### HW3: Multi-Room Chat và Deploy
 
-Trạng thái: code và test xong (H3-01 đến H3-05), đã chuẩn bị deploy (H3-06, [DEPLOY.md](DEPLOY.md)); bằng chứng local ở [evidence/hw3/](evidence/hw3/) (1 WebSocket qua 22 tin, Lighthouse a11y 100); còn deploy thật và ghi URL (H3-07).
+Trạng thái: code và test xong (H3-01 đến H3-05), đã chuẩn bị deploy (H3-06, [DEPLOY.md](DEPLOY.md)); bằng chứng local ở [evidence/hw3/](evidence/hw3/) (1 WebSocket qua 22 tin, Lighthouse a11y 100); đã deploy (H3-07), URL ở mục 4 và Lighthouse bản deploy ở [deployed-lighthouse.json](evidence/hw3/deployed-lighthouse.json).
 
 | Yêu cầu của đề | Nơi thực hiện | Test |
 |---|---|---|

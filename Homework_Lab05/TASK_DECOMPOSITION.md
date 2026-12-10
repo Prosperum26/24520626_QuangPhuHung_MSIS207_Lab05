@@ -116,5 +116,5 @@
 - [x] H3-04 Client: `useRealtimeRoom` không leak (1 WebSocket qua 20 tin)
 - [x] H3-05 Client: `ChatPage` 2 phòng, đăng nhập Google, drawer `@container` 600px (`aria-expanded`), target 44×44, contrast bubble ≥ 4.5:1
 - [x] H3-06 Chuẩn bị deploy: `firebase.json` (Hosting, SPA rewrite), hướng dẫn tạo Atlas/Render/Firebase cho người dùng, kiểm `.env.example`
-- [ ] H3-07 Deploy (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin, Lighthouse ≥ 95 → `evidence/hw3/`
-  - Bằng chứng local đã có: 22 tin trên 1 WebSocket, đổi phòng vẫn 1 socket, Lighthouse a11y 100 ở 3 trang. Còn deploy thật và ghi URL
+- [x] H3-07 Deploy (người dùng tạo service), ghi URL vào README; bằng chứng 1 WS qua 20 tin, Lighthouse ≥ 95 → `evidence/hw3/`
+  - Bằng chứng local đã có: 22 tin trên 1 WebSocket, đổi phòng vẫn 1 socket, Lighthouse a11y 100 ở 3 trang. Đã deploy: client https://msis207-lab05.web.app, API Render. Bản deploy: 3 trang tải được, API 200, CORS đúng, 1 WebSocket ở `/chat`, Lighthouse a11y 100 (`evidence/hw3/deployed-lighthouse.json`). Đăng nhập Google trên bản deploy kiểm bằng tay
