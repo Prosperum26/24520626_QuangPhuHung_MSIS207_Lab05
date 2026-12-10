@@ -99,6 +99,6 @@ Các bước tạo Atlas, Render và Firebase Hosting: [DEPLOY.md](DEPLOY.md).
 
 | Thành phần | Nền tảng | URL |
 |---|---|---|
-| Client | Firebase Hosting | (điền sau khi deploy) |
-| API | Render | (điền sau khi deploy) |
+| Client | Firebase Hosting | https://msis207-lab05.web.app |
+| API | Render | https://two4520626-quangphuhung-msis207-lab05.onrender.com |
 | Database | MongoDB Atlas M0 | (không công khai) |
