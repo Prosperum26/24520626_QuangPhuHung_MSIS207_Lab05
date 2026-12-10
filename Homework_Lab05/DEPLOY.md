@@ -18,30 +18,31 @@ Làm theo đúng thứ tự dưới đây, vì bước sau cần URL của bư�
 
 **New → Web Service**, chọn repo GitHub của lab.
 
-| Mục | Giá trị |
-|---|---|
-| Root Directory | `Homework_Lab05/server` |
-| Runtime | Node |
-| Build Command | `npm ci --omit=dev` (bỏ devDependencies; `mongodb-memory-server` không phải tải mongod 74 MB) |
-| Start Command | `npm start` |
-| Health Check Path | `/api/health` |
-| Instance | Free |
+| Mục              | Giá trị                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Root Directory    | `Homework_Lab05/server`                                                                             |
+| Runtime           | Node                                                                                                  |
+| Build Command     | `npm ci --omit=dev` (bỏ devDependencies; `mongodb-memory-server` không phải tải mongod 74 MB) |
+| Start Command     | `npm start`                                                                                         |
+| Health Check Path | `/api/health`                                                                                       |
+| Instance          | Free                                                                                                  |
 
 **Environment Variables** (ô "Secret" là giá trị bí mật):
 
-| Biến | Giá trị | Secret |
-|---|---|---|
-| `MONGODB_URI` | chuỗi Atlas ở bước 1 | có |
-| `CLIENT_ORIGIN` | `https://<project-id>.web.app,https://<project-id>.firebaseapp.com` | không |
-| `TRUST_PROXY` | `1` | không |
-| `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_CLUSTER` | từ Pusher dashboard | không |
-| `PUSHER_SECRET` | từ Pusher dashboard | có |
-| `FIREBASE_PROJECT_ID` | `<project-id>` | không |
-| `GOOGLE_APPLICATION_CREDENTIALS` | `/etc/secrets/firebase-sa.json` | không |
+| Biến                                                 | Giá trị                                                             | Secret |
+| ----------------------------------------------------- | --------------------------------------------------------------------- | ------ |
+| `MONGODB_URI`                                       | chuỗi Atlas ở bước 1                                              | có    |
+| `CLIENT_ORIGIN`                                     | `https://<project-id>.web.app,https://<project-id>.firebaseapp.com` | không |
+| `TRUST_PROXY`                                       | `1`                                                                 | không |
+| `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_CLUSTER` | từ Pusher dashboard                                                  | không |
+| `PUSHER_SECRET`                                     | từ Pusher dashboard                                                  | có    |
+| `FIREBASE_PROJECT_ID`                               | `<project-id>`                                                      | không |
+| `GOOGLE_APPLICATION_CREDENTIALS`                    | `/etc/secrets/firebase-sa.json`                                     | không |
 
 **Secret Files**: thêm file tên `firebase-sa.json`, dán nội dung file service account Firebase Admin. Render gắn file này vào `/etc/secrets/firebase-sa.json`.
 
 Kiểm tra sau khi deploy xong:
+
 - `https://<render-app>.onrender.com/api/health` trả `{"ok":true}`.
 - Log của Render có dòng `Change stream → Pusher: on`.
 
@@ -57,7 +58,6 @@ Kiểm tra sau khi deploy xong:
    npx firebase-tools login          # một lần, mở trình duyệt
    npx firebase-tools deploy --only hosting --project <project-id>
    ```
-
 3. **Authentication → Settings → Authorized domains**: `<project-id>.web.app` và `<project-id>.firebaseapp.com` thường đã có sẵn. Nếu thiếu thì thêm vào, nếu không popup đăng nhập Google sẽ báo `auth/unauthorized-domain`.
 
 Sau khi đổi `VITE_API_URL` hay biến `VITE_*` nào khác, phải build và deploy lại client.
